@@ -1,0 +1,91 @@
+# PenRep: MongoDB + FastAPI backend + Next.js frontend (+ optional Caddy for HTTPS).
+#   cp .env.example .env      # then fill in the secrets
+#   docker compose up -d --build
+#   docker compose exec backend python -m app.manage create-admin admin "Administrator"
+# With automatic HTTPS (set PENREP_DOMAIN and COOKIE_SECURE=true):
+#   docker compose --profile tls up -d --build
+name: penrep
+
+services:
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: penrep
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD in .env}
+    volumes:
+      - mongo-data:/data/db
+    networks: [db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      MONGO_URI: mongodb://penrep:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      MONGO_DB: ${MONGO_DB:-penrep}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      FLOW_KEY: ${FLOW_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      SESSION_HOURS: ${SESSION_HOURS:-8}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      AI_MODEL: ${AI_MODEL:-claude-sonnet-5.5}
+      AI_TIMEOUT: ${AI_TIMEOUT:-90}
+    volumes:
+      - copilot-runtime:/data/copilot-runtime
+    # db: reaches MongoDB; web: reaches the frontend, GitHub Copilot and retest targets
+    networks: [db, web]
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://backend:8000
+    restart: unless-stopped
+    # Only the web app is published; it proxies /api/* (incl. the MCP server and Burp extension calls) to the backend.
+    ports:
+      - "${PENREP_BIND:-127.0.0.1}:${PENREP_PORT:-3000}:3000"
+    networks: [web]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2
+    profiles: [tls]
+    restart: unless-stopped
+    environment:
+      # compose interpolates every service, even ones whose profile is off, so no required-variable check here
+      PENREP_DOMAIN: ${PENREP_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [web]
+    depends_on:
+      - frontend
+
+networks:
+  db:
+    internal: true # MongoDB has no internet access and is not published
+  web:
+
+volumes:
+  mongo-data:
+  copilot-runtime:
+  caddy-data:
+  caddy-config:

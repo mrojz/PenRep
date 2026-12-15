@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in PenRep does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security vulnerabilities must not be reported here.** See [SECURITY.md](https://github.com/mrojz/PenRep/blob/main/SECURITY.md).
+        Remove client names, hosts, tokens and other engagement data from logs and screenshots.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: [Web app, Backend API, Reports (DOCX/PDF), AI assistant, MCP server / agent skill, Burp extension, Docker / deployment]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a project
+        2. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Backend console output, browser console, or the Burp extension's Output tab.
+      render: text
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: Docker on Ubuntu 24.04 / Windows 11 with run.bat, Burp Suite Pro 2026.x

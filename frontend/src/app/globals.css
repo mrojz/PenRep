@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f6f4;
+  --foreground: #0f172a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-mono: Consolas, "Cascadia Mono", Menlo, monospace;
+}
+
+/* Brand ember (accents) and warm ink (sidebar, primary buttons) */
+@theme {
+  --color-brand-50: #fff4ef;
+  --color-brand-100: #ffe6db;
+  --color-brand-200: #ffc9b3;
+  --color-brand-300: #ffa07e;
+  --color-brand-400: #f97549;
+  --color-brand-500: #f04e23;
+  --color-brand-600: #d93d14;
+  --color-brand-700: #b42f10;
+  --color-brand-800: #912814;
+  --color-brand-900: #762515;
+  --color-brand-950: #400f07;
+  --color-ink-100: #ece9e6;
+  --color-ink-200: #d6d1cc;
+  --color-ink-300: #b3aca5;
+  --color-ink-400: #8c847c;
+  --color-ink-500: #6b635c;
+  --color-ink-600: #514a44;
+  --color-ink-700: #3a3430;
+  --color-ink-800: #2a2522;
+  --color-ink-900: #1f1a17;
+  --color-ink-950: #17120f;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-ink-600 focus:ring-2 focus:ring-ink-200 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-slate-700;
+  }
+  .card {
+    @apply rounded-lg border border-slate-200 bg-white shadow-sm;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-ink-900 text-white shadow-sm hover:bg-ink-700;
+  }
+  .btn-secondary {
+    @apply border border-slate-300 bg-white text-slate-800 shadow-sm hover:bg-slate-50;
+  }
+  .btn-danger {
+    @apply bg-red-600 text-white shadow-sm hover:bg-red-500;
+  }
+  .btn-ghost {
+    @apply text-slate-700 hover:bg-slate-100;
+  }
+  .table-base {
+    @apply w-full text-left text-sm;
+  }
+  .table-base th {
+    @apply border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-500;
+  }
+  .table-base td {
+    @apply border-b border-slate-100 px-3 py-2.5 align-middle;
+  }
+  .row-link {
+    @apply cursor-pointer hover:bg-brand-50/50;
+  }
+}

@@ -1,0 +1,6 @@
+# Automatic HTTPS (Let's Encrypt) in front of PenRep. Used by `docker compose --profile tls up -d`.
+{$PENREP_DOMAIN} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy frontend:3000
+}

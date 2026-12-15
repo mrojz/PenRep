@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Download Montoya API
+        working-directory: burp-extension
+        run: curl -sfL --create-dirs -o lib/montoya-api.jar https://repo1.maven.org/maven2/net/portswigger/burp/extensions/montoya-api/2026.7/montoya-api-2026.7.jar
+      - name: Build Burp extension
+        working-directory: burp-extension
+        run: |
+          mkdir -p build/classes dist
+          javac --release 17 -encoding UTF-8 -cp lib/montoya-api.jar -d build/classes $(find src/main/java -name '*.java')
+          jar --create --file dist/penrep-burp.jar -C build/classes .
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on && /^\[[^]]+\]: / { next }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "See CHANGELOG.md" > notes.md; fi
+          cp skills/penrep/SKILL.md penrep-SKILL.md
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "PenRep $GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            burp-extension/dist/penrep-burp.jar \
+            penrep-SKILL.md

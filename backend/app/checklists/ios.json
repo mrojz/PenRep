@@ -1,0 +1,1753 @@
+{
+  "key": "ios",
+  "name": "iOS Application",
+  "asset_type": "ios",
+  "version": "1.0",
+  "description": "Security testing checklist for iOS applications aligned with OWASP MASVS v2 and MASTG, covering storage, cryptography, authentication, network, platform interaction, code quality, resilience and privacy.",
+  "sections": [
+    "Storage",
+    "Cryptography",
+    "Authentication",
+    "Network",
+    "Platform Interaction",
+    "Code Quality",
+    "Resilience",
+    "Privacy"
+  ],
+  "templates": [
+    {
+      "title": "Sensitive Data Stored Insecurely on Device",
+      "category": "M9:2024 – Insecure Data Storage",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "description": "The mobile application stores sensitive data such as credentials, session tokens or personal information in cleartext on the device file system. The data is written to locations such as preference files, local databases, caches or backups without encryption or platform-backed key protection.",
+      "impact": "An attacker with physical, backup or malware-assisted access to the device may extract the stored data to hijack user sessions, impersonate the customer, and access confidential financial information.",
+      "recommendation": "- Store secrets and tokens only in the iOS Keychain or Android Keystore-backed storage with appropriate access controls.\n- Encrypt local databases and files containing sensitive data with keys protected by hardware-backed storage.\n- Minimise the sensitive data persisted on the device and exclude it from backups and caches.",
+      "references": [
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage",
+        "CWE-312 – Cleartext Storage of Sensitive Information – https://cwe.mitre.org/data/definitions/312.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Sensitive Data Exposed in Application Logs",
+      "category": "M9:2024 – Insecure Data Storage",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "description": "The mobile application writes sensitive information such as tokens, credentials, account numbers or full API responses to the system log. The log entries are readable through the device console, crash reports or connected debugging tools.",
+      "impact": "An attacker with access to the device logs, a connected computer or crash reports may retrieve credentials and personal data to compromise user accounts and support further attacks.",
+      "recommendation": "- Remove logging of sensitive data and full request or response bodies from production builds.\n- Implement a centralised logging wrapper that is disabled or redacts sensitive values in release configurations.\n- Verify that crash reporting and analytics payloads do not contain sensitive information.",
+      "references": [
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage",
+        "CWE-532 – Insertion of Sensitive Information into Log File – https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Missing Certificate Pinning",
+      "category": "M5:2024 – Insecure Communication",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "The mobile application does not implement certificate or public key pinning for connections to its backend services. The application trusts any certificate issued by a certificate authority in the device trust store, including user-installed authorities.",
+      "impact": "An attacker positioned on the network who can install or obtain a trusted certificate may intercept and modify application traffic, exposing credentials, session tokens and financial transactions.",
+      "recommendation": "- Implement public key pinning for all backend hosts using the platform network security configuration or a vetted networking library.\n- Include backup pins and a controlled pin rotation process to avoid service disruption.\n- Fail closed and terminate the connection when pin validation fails.",
+      "references": [
+        "OWASP Mobile Top 10 M5:2024 – Insecure Communication – https://owasp.org/www-project-mobile-top-10/2023-risks/m5-insecure-communication",
+        "CWE-295 – Improper Certificate Validation – https://cwe.mitre.org/data/definitions/295.html",
+        "OWASP Pinning Cheat Sheet – https://cheatsheetseries.owasp.org/cheatsheets/Pinning_Cheat_Sheet.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Cleartext Network Traffic",
+      "category": "M5:2024 – Insecure Communication",
+      "severity": "high",
+      "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "The mobile application transmits data over unencrypted HTTP or other cleartext protocols. Requests observed during testing carry application data that can be read and modified in transit.",
+      "impact": "An attacker on the same network may intercept and alter cleartext traffic to steal credentials, session tokens and personal data, or inject malicious content into application responses.",
+      "recommendation": "- Enforce TLS 1.2 or higher for all network communication performed by the application and embedded components.\n- Disable cleartext traffic in the platform network configuration and remove any HTTP endpoints.\n- Enable HTTP Strict Transport Security on backend services.",
+      "references": [
+        "OWASP Mobile Top 10 M5:2024 – Insecure Communication – https://owasp.org/www-project-mobile-top-10/2023-risks/m5-insecure-communication",
+        "CWE-319 – Cleartext Transmission of Sensitive Information – https://cwe.mitre.org/data/definitions/319.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Insecure Cryptographic Implementation",
+      "category": "M10:2024 – Insufficient Cryptography",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "The mobile application uses weak or incorrectly implemented cryptography to protect sensitive data. Observed issues include deprecated algorithms or modes such as ECB, hard-coded or static keys and initialisation vectors, or non-cryptographic random number generators.",
+      "impact": "An attacker may recover encryption keys or plaintext from protected data, forge integrity values, and bypass security controls that rely on the affected cryptographic operations.",
+      "recommendation": "- Use current, vetted algorithms such as AES-GCM with unique random nonces and keys generated by a cryptographically secure random number generator.\n- Store encryption keys in the iOS Keychain, Secure Enclave or Android Keystore rather than in code or files.\n- Replace custom or deprecated cryptographic routines with well-maintained platform libraries.",
+      "references": [
+        "OWASP Mobile Top 10 M10:2024 – Insufficient Cryptography – https://owasp.org/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography",
+        "CWE-327 – Use of a Broken or Risky Cryptographic Algorithm – https://cwe.mitre.org/data/definitions/327.html",
+        "OWASP Cryptographic Storage Cheat Sheet – https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Biometric Authentication Bypass",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "severity": "high",
+      "cvss_vector": "CVSS:3.1/AV:P/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "The mobile application implements biometric authentication as a local boolean check that is not bound to a cryptographic operation. The result of the biometric prompt can be altered at runtime without accessing any key protected by the device secure hardware.",
+      "impact": "An attacker with physical access to an unlocked or instrumented device may bypass the biometric prompt to access the authenticated session and perform actions on behalf of the user.",
+      "recommendation": "- Bind biometric authentication to a key or secret protected by the iOS Keychain access control or Android Keystore that requires user authentication.\n- Invalidate biometric-bound keys when the enrolled biometrics change.\n- Validate the unlocked secret or signed challenge on the server side before granting access.",
+      "references": [
+        "OWASP Mobile Top 10 M3:2024 – Insecure Authentication/Authorization – https://owasp.org/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization",
+        "CWE-287 – Improper Authentication – https://cwe.mitre.org/data/definitions/287.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Missing Root/Jailbreak Detection",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "description": "The mobile application does not detect or respond to execution on a rooted or jailbroken device. The application runs with full functionality in an environment where platform sandboxing and security controls are no longer enforced.",
+      "impact": "An attacker may run the application on a compromised device to inspect its storage and memory, manipulate runtime behaviour, and analyse security controls more easily.",
+      "recommendation": "- Implement multiple independent root and jailbreak detection checks covering files, permissions, system behaviour and injected libraries.\n- Respond to detection according to the risk profile, such as restricting sensitive functions and notifying the backend.\n- Combine detection with server-side device attestation where available.",
+      "references": [
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection",
+        "CWE-919 – Weaknesses in Mobile Applications – https://cwe.mitre.org/data/definitions/919.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Missing Anti-Tampering and Anti-Hooking Controls",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "description": "The mobile application does not detect tampering, debugging or dynamic instrumentation frameworks such as Frida. The application continues to run after its code is modified, re-signed or hooked at runtime.",
+      "impact": "An attacker may modify the application or hook its functions at runtime to bypass client-side security controls, extract secrets, and create repackaged malicious versions of the application.",
+      "recommendation": "- Implement integrity checks for the application binary, signature and resources at runtime.\n- Detect debuggers, instrumentation frameworks and injected libraries, and respond by restricting sensitive functionality.\n- Use platform attestation services to verify application and device integrity on the server side.",
+      "references": [
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection",
+        "CWE-693 – Protection Mechanism Failure – https://cwe.mitre.org/data/definitions/693.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Insufficient Code Obfuscation",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "description": "The mobile application binary is not obfuscated and exposes meaningful class, method and string names. Security-relevant logic can be located and understood quickly through static analysis.",
+      "impact": "An attacker may reverse engineer the application to understand its business and security logic, locate sensitive functions, and develop targeted bypasses or repackaged applications.",
+      "recommendation": "- Apply code obfuscation to class, method and symbol names in release builds.\n- Encrypt or obfuscate sensitive strings and security-relevant logic.\n- Strip debug symbols and unnecessary metadata from production binaries.",
+      "references": [
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection",
+        "CWE-656 – Reliance on Security Through Obscurity – https://cwe.mitre.org/data/definitions/656.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Sensitive Data Exposed in Screenshots / App Switcher",
+      "category": "M9:2024 – Insecure Data Storage",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:P/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "description": "The mobile application does not mask sensitive screens when it moves to the background. The operating system captures a snapshot that displays account information in the app switcher and stores it on the device.",
+      "impact": "An attacker with physical or file system access to the device may view captured snapshots to obtain account balances, personal details and other sensitive information displayed by the application.",
+      "recommendation": "- Obscure sensitive content with a privacy overlay or blur before the application enters the background.\n- Prevent screenshots and screen recording of sensitive screens where the platform supports it.\n- Remove the overlay only after the application returns to the foreground.",
+      "references": [
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage",
+        "CWE-200 – Exposure of Sensitive Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/200.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Insecure WebView Configuration",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N",
+      "description": "The mobile application uses WebViews with insecure settings such as enabled JavaScript bridges, file access from file URLs or loading of untrusted content. Native functionality exposed to web content can be invoked by any page loaded in the WebView.",
+      "impact": "An attacker who controls content loaded in the WebView may execute script to call native functions, read local files, and steal session data from the application.",
+      "recommendation": "- Disable JavaScript, file access and native bridges unless strictly required by the feature.\n- Restrict WebView navigation to an allowlist of trusted HTTPS origins and validate all messages received from web content.\n- Use the modern WebView component of each platform and remove deprecated implementations.",
+      "references": [
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation",
+        "CWE-749 – Exposed Dangerous Method or Function – https://cwe.mitre.org/data/definitions/749.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Insecure Deep Link Handling",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+      "description": "The mobile application processes deep links, custom URL schemes or universal links without validating their source and parameters. Links can trigger sensitive actions or load attacker-controlled content inside the application.",
+      "impact": "An attacker may craft malicious links that trigger unintended actions, bypass authentication flows, or load attacker-controlled content to phish users and steal session data.",
+      "recommendation": "- Validate and sanitise all parameters received through deep links against strict allowlists.\n- Require user confirmation and an authenticated session before performing sensitive actions triggered by links.\n- Prefer verified universal links or app links over custom URL schemes.",
+      "references": [
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation",
+        "CWE-939 – Improper Authorization in Handler for Custom URL Scheme – https://cwe.mitre.org/data/definitions/939.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Excessive Application Permissions",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N",
+      "description": "The mobile application requests permissions or privacy-sensitive capabilities that are not required for its documented functionality. Some permission usage explanations are missing, generic or do not reflect the actual use of the data.",
+      "impact": "An attacker who compromises the application or one of its components may abuse the excessive permissions to access personal data such as location, contacts or media beyond the needs of the service.",
+      "recommendation": "- Remove permissions and capabilities that are not required for the application functionality.\n- Request permissions at the time of use with clear and accurate purpose explanations.\n- Review permission usage regularly as part of the release process.",
+      "references": [
+        "OWASP Mobile Top 10 M6:2024 – Inadequate Privacy Controls – https://owasp.org/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls",
+        "CWE-250 – Execution with Unnecessary Privileges – https://cwe.mitre.org/data/definitions/250.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Sensitive Data Leaked via Clipboard / Keyboard Cache",
+      "category": "M9:2024 – Insecure Data Storage",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N",
+      "description": "The mobile application allows sensitive values to be copied to the system clipboard or cached by the keyboard. Input fields for credentials, card numbers or one-time codes do not disable autocorrection, predictive text or copy operations.",
+      "impact": "An attacker or malicious application with access to the clipboard or keyboard cache may retrieve credentials and financial data entered or copied within the application.",
+      "recommendation": "- Disable copy actions and keyboard caching on fields containing sensitive data.\n- Mark password and one-time code fields as secure entries so that the keyboard does not learn their values.\n- Clear or expire clipboard content set by the application after a short period.",
+      "references": [
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage",
+        "CWE-200 – Exposure of Sensitive Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/200.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "iOS App Transport Security Exceptions",
+      "category": "M5:2024 – Insecure Communication",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:H/I:L/A:N",
+      "description": "The iOS application weakens App Transport Security through exceptions in its `Info.plist` file such as `NSAllowsArbitraryLoads` or per-domain insecure settings. These exceptions permit cleartext HTTP or connections with weak TLS configurations.",
+      "impact": "An attacker positioned on the network may intercept or downgrade connections allowed by the exceptions to read and modify application traffic, including credentials and session tokens.",
+      "recommendation": "- Remove `NSAllowsArbitraryLoads` and other global App Transport Security exceptions from `Info.plist`.\n- Limit any required exception to specific domains with a documented business justification.\n- Enforce TLS 1.2 or higher with forward secrecy on all backend services.",
+      "references": [
+        "OWASP Mobile Top 10 M5:2024 – Insecure Communication – https://owasp.org/www-project-mobile-top-10/2023-risks/m5-insecure-communication",
+        "CWE-319 – Cleartext Transmission of Sensitive Information – https://cwe.mitre.org/data/definitions/319.html"
+      ],
+      "tags": [
+        "mobile",
+        "ios"
+      ]
+    },
+    {
+      "title": "Insecure iOS Keychain Accessibility",
+      "category": "M9:2024 – Insecure Data Storage",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "description": "The iOS application stores sensitive Keychain items with permissive accessibility attributes such as `kSecAttrAccessibleAlways` or `kSecAttrAccessibleAfterFirstUnlock` without the `ThisDeviceOnly` restriction. These items remain readable while the device is locked and can migrate to other devices through backups.",
+      "impact": "An attacker with access to a locked device, a device backup or a restored device may extract tokens and credentials from the Keychain to impersonate the user.",
+      "recommendation": "- Use `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` or `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` for sensitive Keychain items.\n- Protect high-value secrets with `SecAccessControl` flags that require user presence or biometry.\n- Remove Keychain items on logout and on first launch after reinstallation.",
+      "references": [
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage",
+        "CWE-922 – Insecure Storage of Sensitive Information – https://cwe.mitre.org/data/definitions/922.html"
+      ],
+      "tags": [
+        "mobile",
+        "ios"
+      ]
+    },
+    {
+      "title": "iOS Binary Missing Compiler Protections",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L",
+      "description": "The iOS application binary or one of its embedded frameworks is built without standard compiler and linker protections such as position-independent code, stack canaries or Automatic Reference Counting. Debug symbols may also remain in the release build.",
+      "impact": "An attacker may find memory corruption vulnerabilities easier to exploit and reverse engineering simpler, increasing the likelihood of code execution or tampering within the application.",
+      "recommendation": "- Build the application and all embedded frameworks with PIE, stack protection and Automatic Reference Counting enabled.\n- Strip debug symbols from release builds and verify protections as part of the release pipeline.",
+      "references": [
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection",
+        "CWE-693 – Protection Mechanism Failure – https://cwe.mitre.org/data/definitions/693.html"
+      ],
+      "tags": [
+        "mobile",
+        "ios"
+      ]
+    },
+    {
+      "title": "Sensitive Data Shared with Third-Party SDKs",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "description": "The mobile application sends personal or financial data to third-party analytics, advertising or crash reporting services. Identifiers such as customer numbers, names, account details or device identifiers are included in requests to external domains.",
+      "impact": "An attacker who compromises the third-party service, or the service provider itself, may access personal and financial customer data, causing privacy violations and regulatory non-compliance.",
+      "recommendation": "- Remove personal and financial data from analytics, advertising and crash reporting payloads.\n- Review and minimise data collection by third-party SDKs and disable collection of device identifiers where not required.\n- Document third-party data flows and obtain user consent where required by regulation.",
+      "references": [
+        "OWASP Mobile Top 10 M6:2024 – Inadequate Privacy Controls – https://owasp.org/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls",
+        "CWE-359 – Exposure of Private Personal Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/359.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "IOS-STOR-01",
+      "section": "Storage",
+      "title": "Secrets in NSUserDefaults and Plist Files",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that tokens, credentials and PII are not written to NSUserDefaults or other plist files, which are stored unencrypted in the app container and included in backups.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Exercise login, transactions and settings, then background the app.\n2. Pull /var/mobile/Containers/Data/Application/<UUID>/Library/Preferences/<bundle>.plist and any other *.plist in the container.\n3. Convert binary plists with plutil -p and search for tokens, PINs, passwords, account numbers and PII.\n4. Run 'ios nsuserdefaults get' in objection to view live values.",
+      "pass_criteria": "No secrets, tokens or PII are present in plist files or NSUserDefaults.",
+      "fail_criteria": "Credentials, session/refresh tokens, PINs or sensitive customer data are stored in NSUserDefaults or plist files.",
+      "evidence": "Plist file path, plutil output with the sensitive key highlighted, objection output.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "objection",
+        "SSH",
+        "plutil",
+        "Grapefruit"
+      ],
+      "commands": [
+        "objection -g <bundle> explore -s 'ios nsuserdefaults get'",
+        "scp -r root@<device>:/var/mobile/Containers/Data/Application/<UUID>/Library/Preferences ./prefs",
+        "plutil -p ./prefs/<bundle>.plist"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-1 – https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "CWE-312 – Cleartext Storage of Sensitive Information – https://cwe.mitre.org/data/definitions/312.html",
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage"
+      ],
+      "templates": [
+        "Sensitive Data Stored Insecurely on Device"
+      ]
+    },
+    {
+      "id": "IOS-STOR-02",
+      "section": "Storage",
+      "title": "Keychain Item Accessibility Attributes",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that Keychain items holding secrets use restrictive accessibility classes (WhenUnlocked/WhenPasscodeSet with ThisDeviceOnly) so they are unavailable while locked and do not migrate via backups.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Log in and use the app so that all Keychain items are created.\n2. Dump the Keychain with objection and review the 'accessible_attribute' and access control of each item.\n3. Flag items using kSecAttrAccessibleAlways, AfterFirstUnlock or any class without ThisDeviceOnly that hold secrets.\n4. Optionally hook SecItemAdd with Frida to confirm the attributes passed at creation time.",
+      "pass_criteria": "All sensitive items use WhenUnlockedThisDeviceOnly or WhenPasscodeSetThisDeviceOnly (or stricter with SecAccessControl).",
+      "fail_criteria": "Sensitive items use kSecAttrAccessibleAlways*, AfterFirstUnlock without ThisDeviceOnly, or other permissive classes.",
+      "evidence": "objection Keychain dump showing item names, data (redacted) and accessibility attribute.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "objection",
+        "Frida",
+        "keychain-dumper"
+      ],
+      "commands": [
+        "objection -g <bundle> explore -s 'ios keychain dump --json keychain.json'",
+        "frida-trace -U -n <AppName> -i SecItemAdd -i SecItemUpdate"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-1 – https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "CWE-922 – Insecure Storage of Sensitive Information – https://cwe.mitre.org/data/definitions/922.html",
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage"
+      ],
+      "templates": [
+        "Insecure iOS Keychain Accessibility"
+      ]
+    },
+    {
+      "id": "IOS-STOR-03",
+      "section": "Storage",
+      "title": "Unencrypted Local Databases (Core Data / SQLite / Realm)",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that local databases do not contain sensitive data in cleartext, since SQLite, Core Data and Realm stores are readable from the container and backups.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Use the app thoroughly (statements, beneficiaries, messages).\n2. Locate databases: find /var/mobile/Containers/Data/Application/<UUID> -name '*.sqlite' -o -name '*.db' -o -name '*.realm' -o -name '*.sqlite-wal'.\n3. Pull each file and open it with sqlite3 or Realm Studio; check for cleartext tokens, PII and financial data.\n4. Check whether SQLCipher/Realm encryption is used and where its key is stored.",
+      "pass_criteria": "Databases contain no sensitive data, or are encrypted with a key held in the Keychain/Secure Enclave.",
+      "fail_criteria": "Sensitive data is readable in cleartext from SQLite, Core Data, Realm or WAL files.",
+      "evidence": "Database path, table name and sqlite3/Realm Studio screenshot of the sensitive records.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "SSH",
+        "sqlite3",
+        "Realm Studio",
+        "objection"
+      ],
+      "commands": [
+        "ssh root@<device> \"find /var/mobile/Containers/Data/Application/<UUID> -name '*.sqlite*' -o -name '*.realm' -o -name '*.db'\"",
+        "sqlite3 app.sqlite '.tables' '.dump'"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-1 – https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "CWE-311 – Missing Encryption of Sensitive Data – https://cwe.mitre.org/data/definitions/311.html",
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage"
+      ],
+      "templates": [
+        "Sensitive Data Stored Insecurely on Device"
+      ]
+    },
+    {
+      "id": "IOS-STOR-04",
+      "section": "Storage",
+      "title": "File Data Protection Class",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that files with sensitive content use NSFileProtectionComplete (or CompleteUnlessOpen) rather than NSFileProtectionNone, so they are encrypted while the device is locked.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. List files in the app container with their protection class using objection 'ios file' / Grapefruit file browser.\n2. Identify files containing sensitive data (documents, statements, databases, caches).\n3. Hook NSFileManager createFileAtPath:contents:attributes: and NSData writeToFile:options: to see the protection option used.\n4. Flag sensitive files with NSFileProtectionNone or CompleteUntilFirstUserAuthentication where Complete is feasible.",
+      "pass_criteria": "Sensitive files use NSFileProtectionComplete or CompleteUnlessOpen.",
+      "fail_criteria": "Sensitive files are stored with NSFileProtectionNone or a weaker class than required.",
+      "evidence": "File list with NSFileProtectionKey values and Frida hook output.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "objection",
+        "Grapefruit",
+        "Frida"
+      ],
+      "commands": [
+        "objection -g <bundle> explore -s 'ios plist cat <path>'",
+        "frida-trace -U -n <AppName> -m '-[NSData writeToFile:options:error:]' -m '-[NSFileManager createFileAtPath:contents:attributes:]'"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-1 – https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "CWE-311 – Missing Encryption of Sensitive Data – https://cwe.mitre.org/data/definitions/311.html",
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage"
+      ],
+      "templates": [
+        "Sensitive Data Stored Insecurely on Device"
+      ]
+    },
+    {
+      "id": "IOS-STOR-05",
+      "section": "Storage",
+      "title": "HTTP and WebKit Caches",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that sensitive API responses and web content are not persisted in NSURLCache (Cache.db) or WebKit caches.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Use the app, including statements and profile screens, then close it.\n2. Pull /var/mobile/Containers/Data/Application/<UUID>/Library/Caches/<bundle>/Cache.db* and /var/mobile/Containers/Data/Application/<UUID>/Library/WebKit/.\n3. Query cfurl_cache_receiver_data and cfurl_cache_response tables for tokens and PII.\n4. In Burp, check whether sensitive responses lack 'Cache-Control: no-store'.",
+      "pass_criteria": "No sensitive responses are cached; sensitive endpoints return Cache-Control: no-store and the app uses an ephemeral or disabled cache.",
+      "fail_criteria": "Cache.db or WebKit storage contains sensitive responses, tokens or PII.",
+      "evidence": "Cache.db query output with sensitive response, URL of the cached endpoint, response headers from Burp.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Partially assisted. The AI can review Burp proxy history for responses containing tokens, PII or account data that lack 'Cache-Control: no-store' and list them as likely cached; confirming presence in Cache.db is manual."
+      },
+      "tools": [
+        "SSH",
+        "sqlite3",
+        "Burp Suite",
+        "objection"
+      ],
+      "commands": [
+        "scp root@<device>:/var/mobile/Containers/Data/Application/<UUID>/Library/Caches/<bundle>/Cache.db .",
+        "sqlite3 Cache.db 'select request_key from cfurl_cache_response;'",
+        "sqlite3 Cache.db 'select hex(receiver_data) from cfurl_cache_receiver_data;'"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-1 – https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "CWE-524 – Use of Cache Containing Sensitive Information – https://cwe.mitre.org/data/definitions/524.html",
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage"
+      ],
+      "templates": [
+        "Sensitive Data Stored Insecurely on Device"
+      ]
+    },
+    {
+      "id": "IOS-STOR-06",
+      "section": "Storage",
+      "title": "Sensitive Data in System Logs",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that the app does not write tokens, credentials or PII via NSLog, print or os_log, which can be read from the device console.",
+      "applies_when": "",
+      "preconditions": "Test device (jailbreak not required) connected via USB with libimobiledevice or macOS Console.",
+      "steps": "1. Connect the device and start idevicesyslog (or Console.app) filtered on the app process.\n2. Perform login, OTP, transfer and profile actions.\n3. Search the log for tokens, passwords, OTPs, account/card numbers and full request/response bodies.\n4. Optionally hook NSLog and os_log_impl with Frida to capture app-originated messages.",
+      "pass_criteria": "No sensitive data appears in the device logs.",
+      "fail_criteria": "Credentials, tokens, OTPs, PII or full API payloads are logged.",
+      "evidence": "Log excerpt with timestamp and process name, redacted sensitive values.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "libimobiledevice",
+        "Console.app",
+        "Frida"
+      ],
+      "commands": [
+        "idevicesyslog -p <AppName>",
+        "frida-trace -U -n <AppName> -i NSLog -i _os_log_impl"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-2 – https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "CWE-532 – Insertion of Sensitive Information into Log File – https://cwe.mitre.org/data/definitions/532.html",
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage"
+      ],
+      "templates": [
+        "Sensitive Data Exposed in Application Logs"
+      ]
+    },
+    {
+      "id": "IOS-STOR-07",
+      "section": "Storage",
+      "title": "App Switcher Background Snapshots",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that the app hides sensitive screens before iOS captures the background snapshot stored on disk and shown in the app switcher.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Open a sensitive screen (balance, card details) and press Home / swipe to background.\n2. Open the app switcher and observe whether sensitive content is visible.\n3. Pull /var/mobile/Containers/Data/Application/<UUID>/Library/SplashBoard/Snapshots/ (older iOS: Library/Caches/Snapshots/) and view the images.\n4. Confirm whether a privacy overlay is applied in applicationWillResignActive / sceneWillResignActive.",
+      "pass_criteria": "Snapshots show a blank/branded overlay with no sensitive information.",
+      "fail_criteria": "Snapshots or the app switcher display account, card or personal data.",
+      "evidence": "App switcher screenshot and the extracted snapshot file with path.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "SSH",
+        "Grapefruit",
+        "objection"
+      ],
+      "commands": [
+        "ssh root@<device> \"find /var/mobile/Containers/Data/Application/<UUID>/Library -path '*Snapshots*' -name '*.ktx' -o -path '*Snapshots*' -name '*.png'\""
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-3 – https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-200 – Exposure of Sensitive Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/200.html",
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage"
+      ],
+      "templates": [
+        "Sensitive Data Exposed in Screenshots / App Switcher"
+      ]
+    },
+    {
+      "id": "IOS-STOR-08",
+      "section": "Storage",
+      "title": "Keyboard Cache on Sensitive Fields",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that sensitive text fields disable autocorrection and use secure entry so that typed values are not learned by the keyboard cache.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Enter unique marker values in username, password, OTP, IBAN and card fields.\n2. Type the first characters of each marker in another app (e.g. Notes) and check QuickType suggestions.\n3. On a jailbroken device inspect /var/mobile/Library/Keyboard/*dynamic-text.dat for the markers.\n4. Hook UITextField to check secureTextEntry and autocorrectionType on sensitive fields.",
+      "pass_criteria": "Sensitive fields use secureTextEntry or UITextAutocorrectionTypeNo; markers do not appear in the keyboard cache.",
+      "fail_criteria": "Sensitive values appear in keyboard suggestions or the keyboard cache file.",
+      "evidence": "Screenshot of predictive suggestion and strings output of the dynamic-text.dat file.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "SSH",
+        "Frida",
+        "strings"
+      ],
+      "commands": [
+        "ssh root@<device> \"strings /var/mobile/Library/Keyboard/*dynamic-text.dat | grep <marker>\""
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-2 – https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "CWE-524 – Use of Cache Containing Sensitive Information – https://cwe.mitre.org/data/definitions/524.html",
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage"
+      ],
+      "templates": [
+        "Sensitive Data Leaked via Clipboard / Keyboard Cache"
+      ]
+    },
+    {
+      "id": "IOS-STOR-09",
+      "section": "Storage",
+      "title": "Pasteboard Exposure of Sensitive Data",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that the app does not place sensitive data on the general pasteboard, or that it uses local-only, expiring pasteboard items.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Attempt to copy account numbers, card data, OTPs and passwords from the app.\n2. Monitor the pasteboard with objection while using the app.\n3. Hook UIPasteboard setString:/setItems:options: to check UIPasteboardOptionLocalOnly and ExpirationDate usage.\n4. Verify password fields block copy actions.",
+      "pass_criteria": "Sensitive values cannot be copied, or are copied with local-only and short expiration options.",
+      "fail_criteria": "Sensitive data is placed on the general pasteboard without restriction.",
+      "evidence": "objection pasteboard monitor output and Frida hook output.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "objection",
+        "Frida"
+      ],
+      "commands": [
+        "objection -g <bundle> explore -s 'ios pasteboard monitor'",
+        "frida-trace -U -n <AppName> -m '-[UIPasteboard setString:]' -m '-[UIPasteboard setItems:options:]'"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-2 – https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "CWE-200 – Exposure of Sensitive Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/200.html",
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage"
+      ],
+      "templates": [
+        "Sensitive Data Leaked via Clipboard / Keyboard Cache"
+      ]
+    },
+    {
+      "id": "IOS-STOR-10",
+      "section": "Storage",
+      "title": "Sensitive Data in iCloud / iTunes Backups",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that sensitive files are excluded from backups (NSURLIsExcludedFromBackupKey, Caches/tmp) and that Keychain items are ThisDeviceOnly.",
+      "applies_when": "",
+      "preconditions": "Test device connected via USB to a workstation with libimobiledevice or Finder/iTunes; backup encryption disabled for the test.",
+      "steps": "1. Create an unencrypted local backup of the device after using the app.\n2. Locate the app's files in the backup (Manifest.db, domain AppDomain-<bundle>).\n3. Extract and review files, plists and databases for tokens and PII.\n4. Check files in Documents/ and Library/Application Support/ for the exclude-from-backup attribute.",
+      "pass_criteria": "No sensitive data is present in the backup.",
+      "fail_criteria": "Tokens, credentials or customer data are recoverable from the device backup.",
+      "evidence": "Backup extraction commands, file path in the backup and the sensitive content.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "libimobiledevice",
+        "iMazing",
+        "sqlite3"
+      ],
+      "commands": [
+        "idevicebackup2 backup --full ./backup",
+        "sqlite3 ./backup/<UDID>/Manifest.db \"select fileID,relativePath from Files where domain like 'AppDomain-<bundle>';\""
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-2 – https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "CWE-530 – Exposure of Backup File to an Unauthorized Control Sphere – https://cwe.mitre.org/data/definitions/530.html",
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage"
+      ],
+      "templates": [
+        "Sensitive Data Stored Insecurely on Device"
+      ]
+    },
+    {
+      "id": "IOS-CRYP-01",
+      "section": "Cryptography",
+      "title": "Hard-coded Secrets in Binary, Info.plist and Frameworks",
+      "category": "M1:2024 – Improper Credential Usage",
+      "objective": "Verifies that API keys, client secrets, encryption keys and credentials are not embedded in the app binary, Info.plist, bundled files or frameworks.",
+      "applies_when": "",
+      "preconditions": "Decrypted IPA (dumped from a jailbroken device or provided by the client).",
+      "steps": "1. Decrypt the IPA (frida-ios-dump) and unzip it.\n2. Run strings on the main binary and every Frameworks/*.framework binary; grep for key/secret/token/password patterns.\n3. Review Info.plist, *.json, *.plist and config files in the bundle.\n4. Scan the IPA with MobSF and validate each candidate secret against its backend.",
+      "pass_criteria": "No usable secrets are found in the application package.",
+      "fail_criteria": "Valid secrets, keys or credentials are recoverable from the IPA.",
+      "evidence": "File path, matching string (partially redacted) and proof of validity if tested.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Manual static analysis. The AI may note API keys or static secrets sent in request headers or parameters in Burp history (e.g. X-API-Key) that are likely embedded in the app."
+      },
+      "tools": [
+        "frida-ios-dump",
+        "strings",
+        "MobSF",
+        "trufflehog"
+      ],
+      "commands": [
+        "python3 dump.py <bundle>",
+        "strings -a Payload/<App>.app/<App> | grep -Ei 'api[_-]?key|secret|token|passw|BEGIN'",
+        "plutil -p Payload/<App>.app/Info.plist",
+        "trufflehog filesystem Payload/"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-1 – https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "OWASP MASVS-CRYPTO-2 – https://mas.owasp.org/MASVS/06-MASVS-CRYPTO/",
+        "CWE-798 – Use of Hard-coded Credentials – https://cwe.mitre.org/data/definitions/798.html"
+      ],
+      "templates": [
+        "Hard-coded Secrets in Mobile Application"
+      ]
+    },
+    {
+      "id": "IOS-CRYP-02",
+      "section": "Cryptography",
+      "title": "Weak Algorithms and Modes (CommonCrypto)",
+      "category": "M10:2024 – Insufficient Cryptography",
+      "objective": "Verifies the app does not use broken algorithms or modes (DES, 3DES, RC4, MD5/SHA1 for security, AES-ECB).",
+      "applies_when": "",
+      "preconditions": "Decrypted IPA and jailbroken device with Frida.",
+      "steps": "1. Search the binary imports and strings for CCCrypt, kCCOptionECBMode, kCCAlgorithmDES, CC_MD5, CC_SHA1.\n2. Hook CCCrypt / CCCryptorCreate with Frida to log algorithm, options, key and IV at runtime.\n3. Exercise encryption features (local storage, payload encryption, PIN handling).\n4. Map each use to its purpose and flag weak choices.",
+      "pass_criteria": "Only strong algorithms (AES-GCM / CryptoKit, SHA-256+) are used for security purposes.",
+      "fail_criteria": "ECB mode, DES/3DES/RC4, or MD5/SHA1 are used to protect or verify sensitive data.",
+      "evidence": "otool/strings output showing symbols and Frida log of CCCrypt arguments.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "otool",
+        "Frida",
+        "Ghidra",
+        "Hopper"
+      ],
+      "commands": [
+        "otool -Iv <binary> | grep -Ei 'CCCrypt|CC_MD5|CC_SHA1'",
+        "frida-trace -U -n <AppName> -i CCCrypt -i CCCryptorCreate"
+      ],
+      "references": [
+        "OWASP MASVS-CRYPTO-1 – https://mas.owasp.org/MASVS/06-MASVS-CRYPTO/",
+        "CWE-327 – Use of a Broken or Risky Cryptographic Algorithm – https://cwe.mitre.org/data/definitions/327.html",
+        "OWASP Mobile Top 10 M10:2024 – Insufficient Cryptography – https://owasp.org/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography"
+      ],
+      "templates": [
+        "Insecure Cryptographic Implementation"
+      ]
+    },
+    {
+      "id": "IOS-CRYP-03",
+      "section": "Cryptography",
+      "title": "Static Keys and Initialisation Vectors",
+      "category": "M10:2024 – Insufficient Cryptography",
+      "objective": "Verifies that encryption keys and IVs are not hard-coded, static or derived from predictable values.",
+      "applies_when": "",
+      "preconditions": "Decrypted IPA and jailbroken device with Frida.",
+      "steps": "1. Hook CCCrypt / CryptoKit AES.GCM.seal with Frida and log key and IV buffers.\n2. Repeat the same operation across sessions, reinstallation and two devices.\n3. Compare the captured keys/IVs; check if they match strings in the binary.\n4. Check how keys are derived (PBKDF2 iterations, salt) and stored.",
+      "pass_criteria": "Keys are randomly generated per install/user and stored in the Keychain/Secure Enclave; IVs/nonces are unique per operation.",
+      "fail_criteria": "Keys or IVs are constant, hard-coded, reused, or derived from predictable data.",
+      "evidence": "Frida logs showing identical key/IV across runs and matching binary strings.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "Frida",
+        "objection",
+        "Ghidra"
+      ],
+      "commands": [
+        "frida -U -n <AppName> -l cccrypt-hook.js",
+        "objection -g <bundle> explore -s 'ios hooking watch class_method \"+[NSData dataWithBytes:length:]\"'"
+      ],
+      "references": [
+        "OWASP MASVS-CRYPTO-2 – https://mas.owasp.org/MASVS/06-MASVS-CRYPTO/",
+        "CWE-321 – Use of Hard-coded Cryptographic Key – https://cwe.mitre.org/data/definitions/321.html",
+        "CWE-329 – Generation of Predictable IV with CBC Mode – https://cwe.mitre.org/data/definitions/329.html"
+      ],
+      "templates": [
+        "Insecure Cryptographic Implementation"
+      ]
+    },
+    {
+      "id": "IOS-CRYP-04",
+      "section": "Cryptography",
+      "title": "Insecure Random Number Generation",
+      "category": "M10:2024 – Insufficient Cryptography",
+      "objective": "Verifies that security-sensitive values (keys, nonces, device IDs, tokens) are generated with SecRandomCopyBytes or CryptoKit, not rand/random/arc4random-modulo or time seeds.",
+      "applies_when": "",
+      "preconditions": "Decrypted IPA and jailbroken device with Frida.",
+      "steps": "1. Search imports for rand, srand, random, srandom and arc4random_uniform near crypto code.\n2. Hook the functions with Frida while triggering key/nonce/OTP generation.\n3. Confirm SecRandomCopyBytes or SystemRandomNumberGenerator is used for security values.",
+      "pass_criteria": "Security values are produced by a CSPRNG.",
+      "fail_criteria": "Predictable PRNGs or time-based seeds generate security-relevant values.",
+      "evidence": "otool import list and Frida trace correlating PRNG calls to security features.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "otool",
+        "Frida",
+        "Ghidra"
+      ],
+      "commands": [
+        "otool -Iv <binary> | grep -Ei ' _rand| _srand| _random|SecRandomCopyBytes'",
+        "frida-trace -U -n <AppName> -i rand -i srand -i SecRandomCopyBytes"
+      ],
+      "references": [
+        "OWASP MASVS-CRYPTO-1 – https://mas.owasp.org/MASVS/06-MASVS-CRYPTO/",
+        "CWE-338 – Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG) – https://cwe.mitre.org/data/definitions/338.html",
+        "OWASP Mobile Top 10 M10:2024 – Insufficient Cryptography – https://owasp.org/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography"
+      ],
+      "templates": [
+        "Insecure Cryptographic Implementation"
+      ]
+    },
+    {
+      "id": "IOS-AUTH-01",
+      "section": "Authentication",
+      "title": "LocalAuthentication Boolean Bypass",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "objective": "Verifies that Touch ID / Face ID is not implemented solely via LAContext evaluatePolicy's boolean reply, which can be forced to success with hooking.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Locate LAContext evaluatePolicy:localizedReason:reply: usage in the binary.\n2. Enable biometric login, then run objection 'ios ui biometrics_bypass' (or a Frida hook forcing reply(true)).\n3. Trigger the biometric prompt and cancel/fail it.\n4. Observe whether the app grants access to the authenticated area.",
+      "pass_criteria": "Bypassing the boolean reply does not unlock the session because a Keychain secret is required.",
+      "fail_criteria": "Forcing evaluatePolicy success grants access to the app.",
+      "evidence": "objection output and screen recording of access after a failed/cancelled biometric prompt.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "objection",
+        "Frida"
+      ],
+      "commands": [
+        "objection -g <bundle> explore -s 'ios ui biometrics_bypass'",
+        "frida-trace -U -n <AppName> -m '-[LAContext evaluatePolicy:localizedReason:reply:]'"
+      ],
+      "references": [
+        "OWASP MASVS-AUTH-2 – https://mas.owasp.org/MASVS/07-MASVS-AUTH/",
+        "CWE-287 – Improper Authentication – https://cwe.mitre.org/data/definitions/287.html",
+        "OWASP Mobile Top 10 M3:2024 – Insecure Authentication/Authorization – https://owasp.org/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization"
+      ],
+      "templates": [
+        "Biometric Authentication Bypass"
+      ]
+    },
+    {
+      "id": "IOS-AUTH-02",
+      "section": "Authentication",
+      "title": "Keychain Access Control for Biometric Secrets",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "objective": "Verifies that secrets unlocked by biometrics are stored with SecAccessControl (biometryCurrentSet/userPresence) and invalidated when biometric enrolment changes.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Dump the Keychain and identify the item used for biometric login.\n2. Check whether it has an access control (kSecAccessControlBiometryCurrentSet / UserPresence) and ThisDeviceOnly.\n3. Hook SecAccessControlCreateWithFlags to view the flags used.\n4. Add a new fingerprint/face and verify the app requires full re-authentication.",
+      "pass_criteria": "Biometric secret is protected with BiometryCurrentSet (or equivalent) and invalidated on enrolment changes.",
+      "fail_criteria": "The secret has no access control, uses BiometryAny without justification, or survives enrolment changes.",
+      "evidence": "Keychain dump entry and Frida output with SecAccessControl flags.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "objection",
+        "Frida"
+      ],
+      "commands": [
+        "objection -g <bundle> explore -s 'ios keychain dump'",
+        "frida-trace -U -n <AppName> -i SecAccessControlCreateWithFlags"
+      ],
+      "references": [
+        "OWASP MASVS-AUTH-2 – https://mas.owasp.org/MASVS/07-MASVS-AUTH/",
+        "CWE-287 – Improper Authentication – https://cwe.mitre.org/data/definitions/287.html",
+        "OWASP Mobile Top 10 M3:2024 – Insecure Authentication/Authorization – https://owasp.org/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization"
+      ],
+      "templates": [
+        "Biometric Authentication Bypass",
+        "Insecure iOS Keychain Accessibility"
+      ]
+    },
+    {
+      "id": "IOS-AUTH-03",
+      "section": "Authentication",
+      "title": "Server-Side Session Invalidation",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "objective": "Verifies that logout, inactivity timeout and password change invalidate tokens on the server, not only on the device.",
+      "applies_when": "",
+      "preconditions": "Device proxied through Burp with pinning bypassed; test account.",
+      "steps": "1. Capture an authenticated API request and its token in Burp.\n2. Log out in the app (and separately wait for the inactivity timeout).\n3. Replay the captured request in Repeater with the old access and refresh tokens.\n4. Observe whether the backend still accepts the tokens.",
+      "pass_criteria": "Old tokens are rejected (401/403) after logout, timeout and password change.",
+      "fail_criteria": "The backend accepts tokens after logout or timeout.",
+      "evidence": "Burp requests/responses before and after logout with timestamps.",
+      "safety": "active",
+      "ai": {
+        "mode": "active",
+        "how": "With approval, identify an authenticated read-only request in proxy history captured before the tester logged out (or note the logout request time), replay it with the same Authorization header/cookie and report whether it still returns 200 with data."
+      },
+      "tools": [
+        "Burp Suite"
+      ],
+      "commands": [
+        "Burp Repeater: replay authenticated request with old Authorization header after logout"
+      ],
+      "references": [
+        "OWASP MASVS-AUTH-1 – https://mas.owasp.org/MASVS/07-MASVS-AUTH/",
+        "CWE-613 – Insufficient Session Expiration – https://cwe.mitre.org/data/definitions/613.html",
+        "OWASP Mobile Top 10 M3:2024 – Insecure Authentication/Authorization – https://owasp.org/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization"
+      ],
+      "templates": [
+        "Insecure Session Handling in Mobile Application"
+      ]
+    },
+    {
+      "id": "IOS-AUTH-04",
+      "section": "Authentication",
+      "title": "Client-Side Authentication and Authorisation Logic",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "objective": "Verifies that authentication and authorisation decisions (PIN check, role, account ownership, feature flags) are enforced server-side, not only in the app.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Identify client-side checks (e.g. isLoggedIn, isPinValid, isPremium) with class-dump or objection 'ios hooking search'.\n2. Hook and force the return values with objection/Frida.\n3. Attempt to reach protected screens or functions and observe resulting API calls.\n4. Modify account/user identifiers in API requests in Burp to check server-side authorisation.",
+      "pass_criteria": "Forcing client checks does not grant access; the backend rejects unauthorised requests.",
+      "fail_criteria": "Protected functions or other users' data become accessible by altering client logic or identifiers.",
+      "evidence": "Hook script, screenshots of accessed functions and Burp request/response.",
+      "safety": "intrusive",
+      "ai": {
+        "mode": "active",
+        "how": "With approval, the AI can take requests from proxy history that contain user/account identifiers and replay them with identifiers of a second test account to check server-side authorisation; avoid state-changing or money-moving endpoints unless explicitly approved."
+      },
+      "tools": [
+        "objection",
+        "Frida",
+        "Burp Suite"
+      ],
+      "commands": [
+        "objection -g <bundle> explore -s 'ios hooking search classes Auth'",
+        "objection -g <bundle> explore -s 'ios hooking set return_value \"-[AuthManager isPinValid:]\" true'"
+      ],
+      "references": [
+        "OWASP MASVS-AUTH-1 – https://mas.owasp.org/MASVS/07-MASVS-AUTH/",
+        "CWE-602 – Client-Side Enforcement of Server-Side Security – https://cwe.mitre.org/data/definitions/602.html",
+        "OWASP Mobile Top 10 M3:2024 – Insecure Authentication/Authorization – https://owasp.org/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization"
+      ],
+      "templates": [
+        "Broken Access Control (IDOR)"
+      ]
+    },
+    {
+      "id": "IOS-AUTH-05",
+      "section": "Authentication",
+      "title": "Local PIN / Passcode Brute-Force Protection",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "objective": "Verifies that app PIN or passcode attempts are limited server-side, or with secure-hardware backed counters, and cannot be reset by restarting or reinstalling the app.",
+      "applies_when": "",
+      "preconditions": "Test account that may be locked; device proxied through Burp.",
+      "steps": "1. Enter wrong PINs until lockout and note the limit.\n2. Kill and relaunch the app, or clear local counters (NSUserDefaults/Keychain), and retry.\n3. Check in Burp whether PIN verification happens server-side and whether the API enforces the limit.\n4. Replay the PIN verification request in Repeater to test throttling.",
+      "pass_criteria": "Attempts are limited and enforced server-side; counters cannot be reset locally.",
+      "fail_criteria": "PIN attempts are unlimited or the lockout resets after restart/local tampering.",
+      "evidence": "Attempt log, counter location, Burp throttling results.",
+      "safety": "intrusive",
+      "ai": {
+        "mode": "active",
+        "how": "With approval, the AI can locate the PIN/OTP verification request in proxy history and send a small, bounded number of wrong attempts (e.g. 10) to observe lockout or throttling; this may lock the test account."
+      },
+      "tools": [
+        "Burp Suite",
+        "objection"
+      ],
+      "commands": [
+        "objection -g <bundle> explore -s 'ios nsuserdefaults get'"
+      ],
+      "references": [
+        "OWASP MASVS-AUTH-1 – https://mas.owasp.org/MASVS/07-MASVS-AUTH/",
+        "CWE-307 – Improper Restriction of Excessive Authentication Attempts – https://cwe.mitre.org/data/definitions/307.html",
+        "OWASP Mobile Top 10 M3:2024 – Insecure Authentication/Authorization – https://owasp.org/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization"
+      ],
+      "templates": [
+        "Missing Rate Limiting on Authentication"
+      ]
+    },
+    {
+      "id": "IOS-NETW-01",
+      "section": "Network",
+      "title": "App Transport Security Exceptions",
+      "category": "M5:2024 – Insecure Communication",
+      "objective": "Verifies that Info.plist does not disable or weaken ATS (NSAllowsArbitraryLoads, NSExceptionAllowsInsecureHTTPLoads, NSExceptionMinimumTLSVersion < 1.2).",
+      "applies_when": "",
+      "preconditions": "Decrypted or unencrypted IPA (Info.plist is readable without decryption).",
+      "steps": "1. Extract Info.plist from the IPA and convert it to readable form.\n2. Review the NSAppTransportSecurity dictionary and every NSExceptionDomains entry.\n3. Assess whether each exception is justified and limited to third-party domains.\n4. Confirm in Burp that no cleartext HTTP requests are made.",
+      "pass_criteria": "No global ATS bypass; any exceptions are narrow and justified.",
+      "fail_criteria": "NSAllowsArbitraryLoads (or for media/web content) is true, or exceptions weaken TLS for app backend domains.",
+      "evidence": "Info.plist NSAppTransportSecurity excerpt.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Manual Info.plist review. The AI can support by searching proxy history for any http:// requests from the app which indicate ATS exceptions are in use."
+      },
+      "tools": [
+        "plutil",
+        "MobSF"
+      ],
+      "commands": [
+        "plutil -p Payload/<App>.app/Info.plist | grep -A20 NSAppTransportSecurity"
+      ],
+      "references": [
+        "OWASP MASVS-NETWORK-1 – https://mas.owasp.org/MASVS/08-MASVS-NETWORK/",
+        "CWE-319 – Cleartext Transmission of Sensitive Information – https://cwe.mitre.org/data/definitions/319.html",
+        "OWASP Mobile Top 10 M5:2024 – Insecure Communication – https://owasp.org/www-project-mobile-top-10/2023-risks/m5-insecure-communication"
+      ],
+      "templates": [
+        "iOS App Transport Security Exceptions"
+      ]
+    },
+    {
+      "id": "IOS-NETW-02",
+      "section": "Network",
+      "title": "Cleartext Traffic",
+      "category": "M5:2024 – Insecure Communication",
+      "objective": "Verifies that all app traffic, including embedded SDKs and WebViews, uses TLS.",
+      "applies_when": "",
+      "preconditions": "Device proxied through Burp.",
+      "steps": "1. Proxy the device through Burp and exercise all app features.\n2. Filter proxy history for http:// URLs and non-TLS hosts.\n3. Optionally capture with tcpdump/rvictl to detect non-HTTP cleartext protocols.",
+      "pass_criteria": "All traffic is encrypted with TLS.",
+      "fail_criteria": "Any request carrying app data, tokens or PII is sent over cleartext.",
+      "evidence": "Burp request showing http:// URL and its sensitive content.",
+      "safety": "passive",
+      "ai": {
+        "mode": "passive",
+        "how": "Review Burp proxy history for requests with scheme http (not https) originating from the app's hosts or SDKs; report URLs and any credentials, tokens or PII in them."
+      },
+      "tools": [
+        "Burp Suite",
+        "Wireshark",
+        "rvictl"
+      ],
+      "commands": [
+        "rvictl -s <UDID>",
+        "tcpdump -i rvi0 -w ios.pcap"
+      ],
+      "references": [
+        "OWASP MASVS-NETWORK-1 – https://mas.owasp.org/MASVS/08-MASVS-NETWORK/",
+        "CWE-319 – Cleartext Transmission of Sensitive Information – https://cwe.mitre.org/data/definitions/319.html",
+        "OWASP Mobile Top 10 M5:2024 – Insecure Communication – https://owasp.org/www-project-mobile-top-10/2023-risks/m5-insecure-communication"
+      ],
+      "templates": [
+        "Cleartext Network Traffic"
+      ]
+    },
+    {
+      "id": "IOS-NETW-03",
+      "section": "Network",
+      "title": "Certificate Pinning Presence and Bypass Resistance",
+      "category": "M5:2024 – Insecure Communication",
+      "objective": "Verifies the app pins the backend certificate/public key so that a user-installed CA cannot intercept traffic, and assesses how easily pinning is bypassed.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Install the Burp CA as a trusted root and proxy the device; note whether app traffic is visible.\n2. If traffic fails, run objection 'ios sslpinning disable' or a Frida SSL kill-switch script.\n3. Record which hooks were needed (NSURLSession, TrustKit, Alamofire ServerTrustManager, custom SecTrustEvaluate).\n4. Check that pinning covers all first-party API hosts.",
+      "pass_criteria": "Interception with a trusted user CA fails for all backend hosts, and bypass requires non-trivial custom work.",
+      "fail_criteria": "Traffic is interceptable with only a user CA, or pinning is missing for some hosts.",
+      "evidence": "Burp history with intercepted traffic, objection output, list of hosts without pinning.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Manual. The AI can only note which first-party hosts appear in proxy history without any bypass in place, indicating that pinning is absent for those hosts."
+      },
+      "tools": [
+        "Burp Suite",
+        "objection",
+        "Frida",
+        "SSL Kill Switch 3"
+      ],
+      "commands": [
+        "objection -g <bundle> explore -s 'ios sslpinning disable'",
+        "frida -U -f <bundle> -l ios-ssl-bypass.js"
+      ],
+      "references": [
+        "OWASP MASVS-NETWORK-2 – https://mas.owasp.org/MASVS/08-MASVS-NETWORK/",
+        "CWE-295 – Improper Certificate Validation – https://cwe.mitre.org/data/definitions/295.html",
+        "OWASP Mobile Top 10 M5:2024 – Insecure Communication – https://owasp.org/www-project-mobile-top-10/2023-risks/m5-insecure-communication"
+      ],
+      "templates": [
+        "Missing Certificate Pinning"
+      ]
+    },
+    {
+      "id": "IOS-NETW-04",
+      "section": "Network",
+      "title": "Server Certificate Validation",
+      "category": "M5:2024 – Insecure Communication",
+      "objective": "Verifies that the app does not accept invalid, self-signed or mismatched certificates (custom URLSession delegates that call completionHandler(.useCredential) unconditionally).",
+      "applies_when": "",
+      "preconditions": "Device proxied through Burp with the Burp CA NOT trusted.",
+      "steps": "1. Configure Burp with an untrusted (not installed) CA or invalid hostname certificate.\n2. Remove the Burp CA from the device trust settings and use the app.\n3. Check whether any request still succeeds through the proxy.\n4. Grep for didReceiveChallenge / allowsInvalidSSLCertificate / disableEvaluation in the binary.",
+      "pass_criteria": "All connections fail when the certificate is untrusted or mismatched.",
+      "fail_criteria": "The app communicates successfully despite an untrusted or invalid certificate.",
+      "evidence": "Burp history showing successful requests with an untrusted certificate.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Manual setup. If the tester confirms the CA is untrusted, the AI can report any HTTPS requests that still appear in proxy history as evidence of broken validation."
+      },
+      "tools": [
+        "Burp Suite",
+        "strings",
+        "Ghidra"
+      ],
+      "commands": [
+        "strings -a <binary> | grep -Ei 'allowsInvalidSSLCertificate|validatesDomainName|DisabledEvaluator'"
+      ],
+      "references": [
+        "OWASP MASVS-NETWORK-1 – https://mas.owasp.org/MASVS/08-MASVS-NETWORK/",
+        "CWE-295 – Improper Certificate Validation – https://cwe.mitre.org/data/definitions/295.html",
+        "OWASP Mobile Top 10 M5:2024 – Insecure Communication – https://owasp.org/www-project-mobile-top-10/2023-risks/m5-insecure-communication"
+      ],
+      "templates": [
+        "Cleartext Network Traffic"
+      ]
+    },
+    {
+      "id": "IOS-PLAT-01",
+      "section": "Platform Interaction",
+      "title": "Custom URL Scheme Handling",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that custom URL schemes validate input and do not trigger sensitive actions or bypass authentication.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. List CFBundleURLTypes schemes from Info.plist.\n2. Reverse application:openURL:options: / scene:openURLContexts: to find supported hosts and parameters.\n3. Invoke crafted URLs (e.g. <scheme>://transfer?to=..., ://webview?url=https://attacker) from Safari or via Frida.\n4. Check for actions performed without authentication/confirmation and for injection into WebViews.",
+      "pass_criteria": "URLs are validated; sensitive actions need authentication and user confirmation.",
+      "fail_criteria": "Crafted URLs trigger sensitive actions, bypass login, or load attacker content.",
+      "evidence": "Crafted URL, screen recording and resulting requests in Burp.",
+      "safety": "intrusive",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "Frida",
+        "objection",
+        "plutil",
+        "Ghidra"
+      ],
+      "commands": [
+        "plutil -p Payload/<App>.app/Info.plist | grep -A10 CFBundleURLTypes",
+        "xcrun simctl openurl booted '<scheme>://path?param=value'",
+        "frida -U -n SpringBoard -e \"ObjC.classes.LSApplicationWorkspace.defaultWorkspace().openSensitiveURL_withOptions_(ObjC.classes.NSURL.URLWithString_('<scheme>://test'), null)\""
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-1 – https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-939 – Improper Authorization in Handler for Custom URL Scheme – https://cwe.mitre.org/data/definitions/939.html",
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation"
+      ],
+      "templates": [
+        "Insecure Deep Link Handling"
+      ]
+    },
+    {
+      "id": "IOS-PLAT-02",
+      "section": "Platform Interaction",
+      "title": "Universal Links Handling",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies universal link configuration (apple-app-site-association) and that application:continueUserActivity: validates paths and parameters.",
+      "applies_when": "",
+      "preconditions": "Decrypted IPA; test device.",
+      "steps": "1. Review com.apple.developer.associated-domains in the entitlements.\n2. Fetch https://<domain>/.well-known/apple-app-site-association and review paths.\n3. Open crafted universal links with unexpected parameters from Notes/Safari.\n4. Verify parameter validation and authentication before sensitive actions.",
+      "pass_criteria": "Only intended paths are associated and parameters are validated.",
+      "fail_criteria": "Universal links trigger unvalidated or unauthenticated sensitive actions or open arbitrary URLs.",
+      "evidence": "AASA file, entitlements excerpt and screen recording of the link behaviour.",
+      "safety": "active",
+      "ai": {
+        "mode": "active",
+        "how": "With approval, the AI can request https://<domain>/.well-known/apple-app-site-association for domains seen in proxy history and summarise the associated paths; validating in-app handling is manual."
+      },
+      "tools": [
+        "codesign",
+        "ldid",
+        "Burp Suite",
+        "curl"
+      ],
+      "commands": [
+        "codesign -d --entitlements :- Payload/<App>.app",
+        "curl -s https://<domain>/.well-known/apple-app-site-association"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-1 – https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-939 – Improper Authorization in Handler for Custom URL Scheme – https://cwe.mitre.org/data/definitions/939.html",
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation"
+      ],
+      "templates": [
+        "Insecure Deep Link Handling"
+      ]
+    },
+    {
+      "id": "IOS-PLAT-03",
+      "section": "Platform Interaction",
+      "title": "WKWebView / UIWebView Configuration",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that WebViews use WKWebView (not deprecated UIWebView), restrict JavaScript and file access, and load only trusted HTTPS content.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Search the binary for UIWebView and WKWebView classes.\n2. Enumerate live WebViews with Frida and read configuration: javaScriptEnabled, allowFileAccessFromFileURLs, allowUniversalAccessFromFileURLs, hasOnlySecureContent.\n3. Check loadFileURL:allowingReadAccessToURL: scope and whether external URLs can be loaded.\n4. Try to load attacker content (via deep links or redirects) and read local files.",
+      "pass_criteria": "Only WKWebView is used, with file access disabled and navigation limited to trusted HTTPS origins.",
+      "fail_criteria": "UIWebView is used, file URL access is enabled, or untrusted content can load in a privileged WebView.",
+      "evidence": "Frida output of WebView settings and PoC of untrusted content loading.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "Frida",
+        "objection",
+        "otool"
+      ],
+      "commands": [
+        "otool -L <binary>; strings -a <binary> | grep -E 'UIWebView|WKWebView'",
+        "frida -U -n <AppName> -e \"ObjC.choose(ObjC.classes.WKWebView,{onMatch:function(w){console.log(w.URL(), w.configuration().preferences().javaScriptEnabled(), w.hasOnlySecureContent())},onComplete:function(){}})\""
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-2 – https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-749 – Exposed Dangerous Method or Function – https://cwe.mitre.org/data/definitions/749.html",
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation"
+      ],
+      "templates": [
+        "Insecure WebView Configuration"
+      ]
+    },
+    {
+      "id": "IOS-PLAT-04",
+      "section": "Platform Interaction",
+      "title": "JavaScript to Native Bridges",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that WKScriptMessageHandler / JSContext bridges expose only necessary functions and validate message origin and content.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Find userContentController:didReceiveScriptMessage: and addScriptMessageHandler:name: usage.\n2. Hook the handler with Frida to log message names and bodies while using the WebView.\n3. From injected JS, call window.webkit.messageHandlers.<name>.postMessage() with crafted payloads.\n4. Check whether the handler verifies frame origin (message.frameInfo.securityOrigin).",
+      "pass_criteria": "Bridges expose minimal functionality and validate origin and input.",
+      "fail_criteria": "Sensitive native functions (tokens, file access, payments) are callable from untrusted web content.",
+      "evidence": "Bridge names, hook logs and PoC payload with result.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "Frida",
+        "objection",
+        "Ghidra"
+      ],
+      "commands": [
+        "frida-trace -U -n <AppName> -m '-[* userContentController:didReceiveScriptMessage:]'"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-2 – https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-749 – Exposed Dangerous Method or Function – https://cwe.mitre.org/data/definitions/749.html",
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation"
+      ],
+      "templates": [
+        "Insecure WebView Configuration"
+      ]
+    },
+    {
+      "id": "IOS-PLAT-05",
+      "section": "Platform Interaction",
+      "title": "App Extensions and Shared Containers",
+      "category": "M8:2024 – Security Misconfiguration",
+      "objective": "Verifies that app extensions (share, keyboard, widget, notification) do not expose sensitive data and that App Group containers do not hold unprotected secrets.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. List extensions in Payload/<App>.app/PlugIns/ and review their Info.plist NSExtension settings.\n2. Check com.apple.security.application-groups entitlement and inspect /var/mobile/Containers/Shared/AppGroup/<UUID>/.\n3. Review widget/notification content for balances or PII on the lock screen.\n4. Check whether a custom keyboard extension is permitted on sensitive fields (application:shouldAllowExtensionPointIdentifier:).",
+      "pass_criteria": "Extensions expose no sensitive data; shared containers hold no unprotected secrets; third-party keyboards are blocked on sensitive fields.",
+      "fail_criteria": "Shared containers or extensions expose tokens/PII, or third-party keyboards can capture sensitive input.",
+      "evidence": "Extension list, entitlements, shared container file listing.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "SSH",
+        "codesign",
+        "objection"
+      ],
+      "commands": [
+        "ls Payload/<App>.app/PlugIns/",
+        "codesign -d --entitlements :- Payload/<App>.app/PlugIns/<Ext>.appex",
+        "ssh root@<device> \"find /var/mobile/Containers/Shared/AppGroup -type f\""
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-1 – https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "OWASP MASVS-STORAGE-1 – https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "CWE-200 – Exposure of Sensitive Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/200.html"
+      ],
+      "templates": [
+        "Sensitive Data Stored Insecurely on Device"
+      ]
+    },
+    {
+      "id": "IOS-PLAT-06",
+      "section": "Platform Interaction",
+      "title": "UIActivity Sharing and Data Export",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "objective": "Verifies that UIActivityViewController and document export do not share sensitive data unintentionally or to unrestricted destinations.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Identify features that share/export (statements, receipts, IBAN) and trigger them.\n2. Hook UIActivityViewController initWithActivityItems:applicationActivities: to log shared items.\n3. Check excludedActivityTypes and whether exported files are encrypted or watermarked as required.\n4. Verify exported temp files are removed from tmp/ afterwards.",
+      "pass_criteria": "Only intended data is shared; temporary export files are removed.",
+      "fail_criteria": "Unexpected sensitive data is shared or exported files persist unprotected.",
+      "evidence": "Frida log of activity items and screenshots of the share sheet.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "Frida",
+        "objection"
+      ],
+      "commands": [
+        "frida-trace -U -n <AppName> -m '-[UIActivityViewController initWithActivityItems:applicationActivities:]'"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-1 – https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-200 – Exposure of Sensitive Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/200.html",
+        "OWASP Mobile Top 10 M6:2024 – Inadequate Privacy Controls – https://owasp.org/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls"
+      ],
+      "templates": [
+        "Sensitive Data Stored Insecurely on Device"
+      ]
+    },
+    {
+      "id": "IOS-CODE-01",
+      "section": "Code Quality",
+      "title": "Binary Compiler Protections (PIE, Canaries, ARC)",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that the main binary and embedded frameworks are compiled with PIE, stack canaries and ARC, and are stripped.",
+      "applies_when": "",
+      "preconditions": "Decrypted IPA.",
+      "steps": "1. Decrypt the IPA and run otool -hv on the main binary and each framework (look for PIE).\n2. Check for ___stack_chk_guard / ___stack_chk_fail imports (canaries).\n3. Check for _objc_release / _objc_autorelease imports (ARC).\n4. Confirm debug symbols are stripped (nm output size) or run MobSF binary analysis.",
+      "pass_criteria": "All binaries have PIE, stack canaries and ARC and are stripped.",
+      "fail_criteria": "Any binary lacks PIE, canaries or ARC, or contains debug symbols.",
+      "evidence": "otool output per binary.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Static binary check; nothing can be inferred from Burp traffic."
+      },
+      "tools": [
+        "otool",
+        "MobSF",
+        "nm"
+      ],
+      "commands": [
+        "otool -hv <binary> | grep PIE",
+        "otool -Iv <binary> | grep -E 'stack_chk_(guard|fail)'",
+        "otool -Iv <binary> | grep -E '_objc_release|_objc_autorelease'",
+        "nm -a <binary> | wc -l"
+      ],
+      "references": [
+        "OWASP MASVS-CODE-4 – https://mas.owasp.org/MASVS/10-MASVS-CODE/",
+        "CWE-693 – Protection Mechanism Failure – https://cwe.mitre.org/data/definitions/693.html",
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection"
+      ],
+      "templates": [
+        "iOS Binary Missing Compiler Protections"
+      ]
+    },
+    {
+      "id": "IOS-CODE-02",
+      "section": "Code Quality",
+      "title": "Third-Party Libraries with Known Vulnerabilities",
+      "category": "M2:2024 – Inadequate Supply Chain Security",
+      "objective": "Verifies that bundled frameworks, CocoaPods, SPM and Carthage dependencies are current and free of known CVEs.",
+      "applies_when": "",
+      "preconditions": "Decrypted IPA; Podfile.lock/Package.resolved if provided.",
+      "steps": "1. List Frameworks/ and identify library names and versions (Info.plist CFBundleShortVersionString, strings).\n2. If source is available, review Podfile.lock / Package.resolved.\n3. Check versions against advisory databases (NVD, GitHub Advisory, OSV).\n4. Assess exploitability of any matched CVE in the app's usage.",
+      "pass_criteria": "No dependencies with known exploitable vulnerabilities.",
+      "fail_criteria": "Dependencies with known vulnerabilities relevant to the app are present.",
+      "evidence": "Library name, version, CVE ID and source of version evidence.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Mostly manual. The AI can list SDK versions disclosed in User-Agent strings or SDK requests in proxy history (e.g. analytics SDK version parameters) for the tester to check."
+      },
+      "tools": [
+        "MobSF",
+        "OSV-Scanner",
+        "strings"
+      ],
+      "commands": [
+        "for f in Payload/<App>.app/Frameworks/*.framework; do plutil -p \"$f/Info.plist\" | grep -E 'CFBundleIdentifier|ShortVersion'; done",
+        "osv-scanner --lockfile Podfile.lock"
+      ],
+      "references": [
+        "OWASP MASVS-CODE-3 – https://mas.owasp.org/MASVS/10-MASVS-CODE/",
+        "CWE-1104 – Use of Unmaintained Third Party Components – https://cwe.mitre.org/data/definitions/1104.html",
+        "OWASP Mobile Top 10 M2:2024 – Inadequate Supply Chain Security – https://owasp.org/www-project-mobile-top-10/2023-risks/m2-inadequate-supply-chain-security"
+      ],
+      "templates": [
+        "Outdated Software with Known Vulnerabilities"
+      ]
+    },
+    {
+      "id": "IOS-CODE-03",
+      "section": "Code Quality",
+      "title": "Debug Code and Verbose Logging in Release Build",
+      "category": "M8:2024 – Security Misconfiguration",
+      "objective": "Verifies that release builds contain no debug menus, test endpoints, verbose logging or get-task-allow entitlement.",
+      "applies_when": "",
+      "preconditions": "Decrypted IPA.",
+      "steps": "1. Check entitlements for get-task-allow=true.\n2. Grep strings for staging/UAT URLs, debug flags and hidden menus.\n3. Review runtime console output volume via idevicesyslog.\n4. Check API error responses for stack traces or debug data.",
+      "pass_criteria": "No debug features, test endpoints or debug entitlements in the release build.",
+      "fail_criteria": "Debug entitlement, hidden debug screens, test URLs or verbose debug logging present.",
+      "evidence": "Entitlements output, matching strings and screenshots.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Partially. The AI can review proxy history for responses with stack traces, debug fields or references to staging/UAT hosts."
+      },
+      "tools": [
+        "codesign",
+        "strings",
+        "libimobiledevice",
+        "Burp Suite"
+      ],
+      "commands": [
+        "codesign -d --entitlements :- Payload/<App>.app | grep -A1 get-task-allow",
+        "strings -a <binary> | grep -Ei 'staging|uat|debug|test\\.'"
+      ],
+      "references": [
+        "OWASP MASVS-CODE-4 – https://mas.owasp.org/MASVS/10-MASVS-CODE/",
+        "CWE-489 – Active Debug Code – https://cwe.mitre.org/data/definitions/489.html",
+        "OWASP Mobile Top 10 M8:2024 – Security Misconfiguration – https://owasp.org/www-project-mobile-top-10/2023-risks/m8-security-misconfiguration"
+      ],
+      "templates": [
+        "Sensitive Data Exposed in Application Logs",
+        "Verbose Error Messages / Stack Traces"
+      ]
+    },
+    {
+      "id": "IOS-CODE-04",
+      "section": "Code Quality",
+      "title": "Input Validation of Local Data and IPC",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that data from URL schemes, pasteboard, files, QR codes and server responses is validated before use in WebViews, SQL queries, format strings or file paths.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Identify inputs from IPC/QR/files and trace their sinks (SQLite queries, stringWithFormat, file paths, WebView).\n2. Supply crafted payloads (SQL meta-characters, %@%n format strings, ../ path traversal, script tags).\n3. Observe crashes, errors or unexpected behaviour; hook sqlite3_prepare_v2 to log queries.",
+      "pass_criteria": "Inputs are validated and parameterised; no injection or crash occurs.",
+      "fail_criteria": "Crafted input causes injection, path traversal, format string issues or crashes.",
+      "evidence": "Payload, hook log and observed behaviour.",
+      "safety": "intrusive",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp traffic. The AI can only flag related indicators in proxy history (e.g. tokens or PII returned by the API that the app is likely to persist) to guide the tester."
+      },
+      "tools": [
+        "Frida",
+        "objection",
+        "Ghidra"
+      ],
+      "commands": [
+        "frida-trace -U -n <AppName> -i sqlite3_prepare_v2 -i sqlite3_exec"
+      ],
+      "references": [
+        "OWASP MASVS-CODE-4 – https://mas.owasp.org/MASVS/10-MASVS-CODE/",
+        "CWE-20 – Improper Input Validation – https://cwe.mitre.org/data/definitions/20.html",
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation"
+      ],
+      "templates": [
+        "Insecure Deep Link Handling",
+        "Insecure WebView Configuration"
+      ]
+    },
+    {
+      "id": "IOS-RESL-01",
+      "section": "Resilience",
+      "title": "Jailbreak Detection",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that the app detects jailbroken environments and responds per its risk policy, and that detection is not trivially bypassed.",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Launch the app on a jailbroken device and observe any warning/restriction.\n2. Run objection 'ios jailbreak disable' and relaunch; note whether detection is bypassed.\n3. If needed, hook common checks (fileExistsAtPath for /Applications/Cydia.app, /var/jb, canOpenURL cydia://, fork) with Frida.\n4. Document the effort required to bypass.",
+      "pass_criteria": "Jailbreak is detected and handled; bypass requires custom, non-trivial instrumentation.",
+      "fail_criteria": "No detection, or detection is bypassed with default objection/Frida scripts.",
+      "evidence": "Screenshots with/without bypass and the bypass commands used.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Manual. The AI may note any jailbreak/device-integrity flags sent to the backend in proxy history (e.g. isJailbroken parameters) and whether the server reacts to them."
+      },
+      "tools": [
+        "objection",
+        "Frida",
+        "Shadow",
+        "Liberty Lite"
+      ],
+      "commands": [
+        "objection -g <bundle> explore --startup-command 'ios jailbreak disable'",
+        "frida-trace -U -f <bundle> -m '-[NSFileManager fileExistsAtPath:]' -m '-[UIApplication canOpenURL:]'"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-1 – https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "CWE-919 – Weaknesses in Mobile Applications – https://cwe.mitre.org/data/definitions/919.html",
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection"
+      ],
+      "templates": [
+        "Missing Root/Jailbreak Detection"
+      ]
+    },
+    {
+      "id": "IOS-RESL-02",
+      "section": "Resilience",
+      "title": "Frida / Hooking Framework Detection",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that the app detects dynamic instrumentation (Frida server, frida-gadget, Substrate/libhooker dylibs).",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Run frida-server on the default port and attach with frida -U -f <bundle>.\n2. Repeat with frida-server on a non-default port and renamed binary.\n3. Check _dyld_image_count/_dyld_get_image_name enumeration for detection of injected libraries.\n4. Observe app reaction (exit, warning, restricted features).",
+      "pass_criteria": "Instrumentation is detected and handled.",
+      "fail_criteria": "The app runs normally under Frida/objection instrumentation.",
+      "evidence": "Console output of attach and app behaviour.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side resilience check; nothing can be inferred from Burp traffic."
+      },
+      "tools": [
+        "Frida",
+        "objection"
+      ],
+      "commands": [
+        "frida -U -f <bundle> --no-pause",
+        "frida-trace -U -f <bundle> -i _dyld_get_image_name"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-4 – https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "CWE-693 – Protection Mechanism Failure – https://cwe.mitre.org/data/definitions/693.html",
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection"
+      ],
+      "templates": [
+        "Missing Anti-Tampering and Anti-Hooking Controls"
+      ]
+    },
+    {
+      "id": "IOS-RESL-03",
+      "section": "Resilience",
+      "title": "Anti-Debugging (ptrace / sysctl)",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that the app prevents or detects debugger attachment (ptrace PT_DENY_ATTACH, sysctl P_TRACED checks).",
+      "applies_when": "",
+      "preconditions": "Jailbroken test device with SSH, Frida and objection installed; target app installed and logged in with a test account.",
+      "steps": "1. Search imports/strings for ptrace, sysctl, PT_DENY_ATTACH (31).\n2. Attempt to attach with debugserver/lldb to the running process.\n3. Hook ptrace and sysctl with Frida to see whether checks are made and if neutralising them restores debugging.",
+      "pass_criteria": "Debugger attachment is prevented or detected and handled.",
+      "fail_criteria": "A debugger can attach freely with no detection.",
+      "evidence": "lldb attach output and Frida hook log.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side resilience check; nothing can be inferred from Burp traffic."
+      },
+      "tools": [
+        "lldb",
+        "debugserver",
+        "Frida"
+      ],
+      "commands": [
+        "debugserver 0.0.0.0:1234 -a <AppName>",
+        "frida-trace -U -f <bundle> -i ptrace -i sysctl"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-4 – https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "CWE-693 – Protection Mechanism Failure – https://cwe.mitre.org/data/definitions/693.html",
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection"
+      ],
+      "templates": [
+        "Missing Anti-Tampering and Anti-Hooking Controls"
+      ]
+    },
+    {
+      "id": "IOS-RESL-04",
+      "section": "Resilience",
+      "title": "Integrity and Tamper Detection",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that the app detects modification or re-signing (changed binary, resources, team ID, embedded.mobileprovision) and that the backend can verify integrity (App Attest / DeviceCheck).",
+      "applies_when": "",
+      "preconditions": "Decrypted IPA and signing identity for re-signing.",
+      "steps": "1. Patch a string or resource in the app, re-sign with a different team (e.g. Sideloadly/ios-app-signer) and install.\n2. Launch and observe whether tampering is detected.\n3. Check for App Attest usage (DCAppAttestService) and whether the server rejects requests from the tampered build.\n4. Review Burp traffic for attestation tokens.",
+      "pass_criteria": "Tampered or re-signed builds are detected client-side and/or rejected by the server.",
+      "fail_criteria": "The tampered build runs normally with full backend access.",
+      "evidence": "Description of modification, screenshots, Burp requests from tampered build.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Partially. The AI can check proxy history for App Attest/DeviceCheck tokens or integrity headers in requests, and compare responses between original and tampered builds if the tester labels them."
+      },
+      "tools": [
+        "Sideloadly",
+        "ldid",
+        "codesign",
+        "Burp Suite"
+      ],
+      "commands": [
+        "codesign -dvvv Payload/<App>.app",
+        "ldid -S Payload/<App>.app/<App>",
+        "strings -a <binary> | grep -E 'DCAppAttestService|DCDevice'"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-2 – https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "CWE-354 – Improper Validation of Integrity Check Value – https://cwe.mitre.org/data/definitions/354.html",
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection"
+      ],
+      "templates": [
+        "Missing Anti-Tampering and Anti-Hooking Controls"
+      ]
+    },
+    {
+      "id": "IOS-RESL-05",
+      "section": "Resilience",
+      "title": "Code Obfuscation and Symbol Exposure",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that security-sensitive logic and strings are obfuscated, making static analysis of the app materially harder.",
+      "applies_when": "",
+      "preconditions": "Decrypted IPA.",
+      "steps": "1. Run class-dump/dsdump on the decrypted binary and review class and method names.\n2. Inspect strings for readable API paths, crypto constants and security logic names.\n3. Open the binary in Ghidra/Hopper and assess readability of security routines (jailbreak, pinning, crypto).",
+      "pass_criteria": "Security-relevant classes, methods and strings are obfuscated in line with the app's risk profile.",
+      "fail_criteria": "Security logic and sensitive strings are fully readable with meaningful names.",
+      "evidence": "class-dump excerpt and string list showing meaningful security names.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Static binary check; nothing can be inferred from Burp traffic."
+      },
+      "tools": [
+        "class-dump",
+        "dsdump",
+        "Ghidra",
+        "Hopper"
+      ],
+      "commands": [
+        "dsdump --objc --swift <binary> | grep -Ei 'jailbreak|pinning|crypt|auth'",
+        "strings -a <binary> | grep -Ei '/api/|secret|jailbreak'"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-3 – https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "CWE-656 – Reliance on Security Through Obscurity – https://cwe.mitre.org/data/definitions/656.html",
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection"
+      ],
+      "templates": [
+        "Insufficient Code Obfuscation"
+      ]
+    },
+    {
+      "id": "IOS-PRIV-01",
+      "section": "Privacy",
+      "title": "Permissions and Usage Descriptions",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "objective": "Verifies that the app requests only necessary permissions with accurate NS*UsageDescription strings, and requests them at time of use.",
+      "applies_when": "",
+      "preconditions": "IPA (decryption not required for Info.plist).",
+      "steps": "1. List NS*UsageDescription keys and UIBackgroundModes in Info.plist.\n2. Map each permission to a documented feature; flag unused ones (e.g. contacts, location always).\n3. Check entitlements for unnecessary capabilities.\n4. Observe when permission prompts appear during use.",
+      "pass_criteria": "Only required permissions are declared, with accurate descriptions, requested in context.",
+      "fail_criteria": "Unnecessary permissions, misleading descriptions or always-on background location without justification.",
+      "evidence": "Info.plist excerpt and permission-to-feature mapping.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Manual Info.plist review. The AI can flag location, contacts or device data appearing in proxy history to show which permissions are actually exercised."
+      },
+      "tools": [
+        "plutil",
+        "codesign",
+        "MobSF"
+      ],
+      "commands": [
+        "plutil -p Payload/<App>.app/Info.plist | grep -E 'UsageDescription|UIBackgroundModes'",
+        "codesign -d --entitlements :- Payload/<App>.app"
+      ],
+      "references": [
+        "OWASP MASVS-PRIVACY-1 – https://mas.owasp.org/MASVS/12-MASVS-PRIVACY/",
+        "CWE-250 – Execution with Unnecessary Privileges – https://cwe.mitre.org/data/definitions/250.html",
+        "OWASP Mobile Top 10 M6:2024 – Inadequate Privacy Controls – https://owasp.org/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls"
+      ],
+      "templates": [
+        "Excessive Application Permissions"
+      ]
+    },
+    {
+      "id": "IOS-PRIV-02",
+      "section": "Privacy",
+      "title": "PII Sent to Analytics and Third-Party SDKs",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "objective": "Verifies that personal and financial data is not sent to analytics, advertising or crash-reporting third parties.",
+      "applies_when": "",
+      "preconditions": "Device proxied through Burp with pinning bypassed.",
+      "steps": "1. Exercise the app with Burp intercepting all hosts.\n2. Identify third-party domains (Firebase, AppsFlyer, Adjust, Crashlytics, Sentry, etc.).\n3. Inspect payloads for names, CIF/customer IDs, account/card numbers, phone, email, location or full screen content.\n4. Check PrivacyInfo.xcprivacy for declared data collection and compare with observed traffic.",
+      "pass_criteria": "Third-party requests contain no PII or financial data beyond what is documented and consented.",
+      "fail_criteria": "PII or financial data is sent to third-party SDK endpoints.",
+      "evidence": "Burp request to third-party host with PII highlighted.",
+      "safety": "passive",
+      "ai": {
+        "mode": "passive",
+        "how": "Review Burp proxy history for requests to third-party analytics/ads/crash hosts (not the bank's domains) and report any containing names, emails, phone numbers, customer/account/card numbers, precise location or tokens."
+      },
+      "tools": [
+        "Burp Suite",
+        "MobSF"
+      ],
+      "commands": [
+        "plutil -p Payload/<App>.app/PrivacyInfo.xcprivacy"
+      ],
+      "references": [
+        "OWASP MASVS-PRIVACY-1 – https://mas.owasp.org/MASVS/12-MASVS-PRIVACY/",
+        "CWE-359 – Exposure of Private Personal Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/359.html",
+        "OWASP Mobile Top 10 M6:2024 – Inadequate Privacy Controls – https://owasp.org/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls"
+      ],
+      "templates": [
+        "Sensitive Data Shared with Third-Party SDKs"
+      ]
+    },
+    {
+      "id": "IOS-PRIV-03",
+      "section": "Privacy",
+      "title": "App Tracking Transparency and Device Identifiers",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "objective": "Verifies that IDFA access is gated by App Tracking Transparency and that persistent identifiers are not used for undeclared tracking.",
+      "applies_when": "",
+      "preconditions": "Device proxied through Burp; ability to reset tracking permission.",
+      "steps": "1. Check Info.plist for NSUserTrackingUsageDescription and the binary for ATTrackingManager / ASIdentifierManager.\n2. Deny tracking at the prompt and observe traffic for IDFA (non-zero advertisingIdentifier) or fingerprinting data.\n3. Review PrivacyInfo.xcprivacy NSPrivacyTracking and NSPrivacyTrackingDomains against observed hosts.",
+      "pass_criteria": "IDFA is only collected after consent, and tracking domains are declared.",
+      "fail_criteria": "IDFA or fingerprinting data is sent without consent, or tracking is undeclared.",
+      "evidence": "Burp requests with identifiers and the ATT setting at the time.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Partially. After the tester denies tracking, the AI can search proxy history for IDFA-like UUIDs, 'idfa'/'advertising_id' parameters or fingerprinting fields sent to third-party hosts."
+      },
+      "tools": [
+        "Burp Suite",
+        "strings",
+        "plutil"
+      ],
+      "commands": [
+        "strings -a <binary> | grep -E 'ATTrackingManager|ASIdentifierManager|advertisingIdentifier'"
+      ],
+      "references": [
+        "OWASP MASVS-PRIVACY-2 – https://mas.owasp.org/MASVS/12-MASVS-PRIVACY/",
+        "CWE-359 – Exposure of Private Personal Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/359.html",
+        "OWASP Mobile Top 10 M6:2024 – Inadequate Privacy Controls – https://owasp.org/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls"
+      ],
+      "templates": [
+        "Sensitive Data Shared with Third-Party SDKs",
+        "Excessive Application Permissions"
+      ]
+    }
+  ]
+}

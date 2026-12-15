@@ -1,0 +1,262 @@
+{
+  "key": "_common",
+  "templates": [
+    {
+      "title": "Broken Access Control (IDOR)",
+      "category": "Access Control",
+      "severity": "high",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "description": "Object identifiers in requests are not checked against the authenticated user, allowing access to other users' records.",
+      "impact": "Disclosure or modification of other customers' data.",
+      "recommendation": "- Enforce object-level authorization on every request.\n- Use unpredictable identifiers as defense in depth.",
+      "references": [
+        "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+      ],
+      "tags": [
+        "idor",
+        "authorization",
+        "owasp-a01"
+      ]
+    },
+    {
+      "title": "Default Credentials on Management Interface",
+      "category": "Configuration",
+      "severity": "critical",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "description": "An administrative interface accepts vendor default credentials.",
+      "impact": "Full administrative control of the device or application.",
+      "recommendation": "Change all default credentials, restrict management interfaces to a dedicated network and enforce MFA.",
+      "references": [
+        "https://cwe.mitre.org/data/definitions/1392.html"
+      ],
+      "tags": [
+        "default-credentials",
+        "network"
+      ]
+    },
+    {
+      "title": "Hard-coded Secrets in Mobile Application",
+      "category": "Mobile",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N",
+      "description": "API keys and tokens are embedded in the application package.",
+      "impact": "Secrets can be extracted by decompiling the app and abused against backend services.",
+      "recommendation": "Remove secrets from the client; use short-lived tokens issued after authentication and rotate exposed keys.",
+      "references": [
+        "https://mas.owasp.org/MASVS/"
+      ],
+      "tags": [
+        "mobile",
+        "secrets"
+      ]
+    },
+    {
+      "title": "Informational: Server Version Disclosure",
+      "category": "Information Disclosure",
+      "severity": "info",
+      "cvss_vector": null,
+      "description": "The Server header reveals product and version.",
+      "impact": "Minor aid for fingerprinting.",
+      "recommendation": "Suppress version information in response headers.",
+      "references": [],
+      "tags": [
+        "fingerprinting"
+      ]
+    },
+    {
+      "title": "Insecure Direct TLS Configuration (Weak Ciphers / TLS 1.0)",
+      "category": "Cryptography",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:L/A:N",
+      "description": "The service still negotiates TLS 1.0/1.1 and weak cipher suites.",
+      "impact": "Traffic may be decrypted or downgraded by a network-positioned attacker.",
+      "recommendation": "Allow only TLS 1.2+ with modern AEAD cipher suites and enable HSTS.",
+      "references": [
+        "https://wiki.mozilla.org/Security/Server_Side_TLS"
+      ],
+      "tags": [
+        "tls",
+        "crypto"
+      ]
+    },
+    {
+      "title": "Internal Infrastructure Information Disclosure",
+      "category": "Security Misconfiguration",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "description": "The application returns internal technical information in responses to the client, such as internal IP addresses, hostnames, service endpoints and debug or state data. This information is not required by the client and reveals details of the internal network and architecture.",
+      "impact": "An attacker may use the disclosed internal addresses, services and application logic to map the internal environment and prepare further attacks such as SSRF or lateral movement.",
+      "recommendation": "- Remove internal IP addresses, hostnames, endpoints and debug data from responses returned to clients.\n- Restrict access to diagnostic and state endpoints to authenticated and authorised users, and disable them in production.\n- Keep internal service configuration on the server side and review responses for sensitive data before release.",
+      "references": [
+        "OWASP Top 10 A02:2025 – Security Misconfiguration – https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/",
+        "CWE-200 – Exposure of Sensitive Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/200.html"
+      ],
+      "tags": [
+        "information-disclosure",
+        "internal-ip",
+        "misconfiguration",
+        "burp"
+      ]
+    },
+    {
+      "title": "Missing Multi-Factor Authentication",
+      "category": "Authentication",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "Privileged and remote-access accounts can authenticate with a password only.",
+      "impact": "A single compromised password gives full access to the account.",
+      "recommendation": "- Enforce MFA for all administrative and remote access.\n- Prefer phishing-resistant factors (FIDO2).",
+      "references": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html"
+      ],
+      "tags": [
+        "mfa",
+        "authentication"
+      ]
+    },
+    {
+      "title": "Missing Rate Limiting on Authentication",
+      "category": "Authentication",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "description": "The login and OTP endpoints do not limit repeated attempts.",
+      "impact": "Brute-force and credential-stuffing attacks are practical.",
+      "recommendation": "Apply per-account and per-IP throttling, progressive delays and alerting.",
+      "references": [
+        "https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/"
+      ],
+      "tags": [
+        "brute-force",
+        "api"
+      ]
+    },
+    {
+      "title": "Missing Security Headers",
+      "category": "Configuration",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N",
+      "description": "Responses lack headers such as Content-Security-Policy, X-Content-Type-Options, X-Frame-Options and Strict-Transport-Security.",
+      "impact": "Increases exposure to clickjacking, MIME sniffing and protocol-downgrade attacks.",
+      "recommendation": "Add the missing headers at the reverse proxy or application level and verify with an automated scan.",
+      "references": [
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "tags": [
+        "headers",
+        "hardening"
+      ]
+    },
+    {
+      "title": "Outdated Software with Known Vulnerabilities",
+      "category": "Patch Management",
+      "severity": "high",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "description": "Components in use have publicly known vulnerabilities with available fixes.",
+      "impact": "Exploitation can lead to compromise of the host or application.",
+      "recommendation": "Establish a patch-management process and upgrade to supported versions.",
+      "references": [
+        "https://owasp.org/Top10/A06_2021-Vulnerable_and_Outdated_Components/"
+      ],
+      "tags": [
+        "patching",
+        "cve"
+      ]
+    },
+    {
+      "title": "SQL Injection",
+      "category": "Injection",
+      "severity": "critical",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "description": "The application builds SQL queries from user-controlled input without parameterization, allowing an attacker to alter query logic.",
+      "impact": "Attackers can read, modify or delete database content, bypass authentication and in some configurations execute commands on the database host.",
+      "recommendation": "- Use parameterized queries / prepared statements for all database access.\n- Apply least-privilege database accounts.\n- Validate input against an allow-list.",
+      "references": [
+        "https://owasp.org/www-community/attacks/SQL_Injection",
+        "https://cwe.mitre.org/data/definitions/89.html"
+      ],
+      "tags": [
+        "owasp-a03",
+        "injection"
+      ]
+    },
+    {
+      "title": "Server-Side Request Forgery (SSRF)",
+      "category": "Injection",
+      "severity": "high",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N",
+      "description": "A feature fetches user-supplied URLs server-side without restricting destinations.",
+      "impact": "Attackers can reach internal services and cloud metadata endpoints.",
+      "recommendation": "- Allow-list destinations.\n- Block internal/link-local ranges.\n- Disable redirects and unused URL schemes.",
+      "references": [
+        "https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/"
+      ],
+      "tags": [
+        "ssrf",
+        "owasp-a10"
+      ]
+    },
+    {
+      "title": "Stored Cross-Site Scripting (XSS)",
+      "category": "Injection",
+      "severity": "high",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N",
+      "description": "User-supplied input is stored and later rendered in pages without contextual output encoding.",
+      "impact": "Attackers can run script in victims' browsers, steal sessions or perform actions on their behalf.",
+      "recommendation": "- Apply context-aware output encoding.\n- Deploy a strict Content-Security-Policy.\n- Sanitize rich-text input with a vetted library.",
+      "references": [
+        "https://owasp.org/www-community/attacks/xss/"
+      ],
+      "tags": [
+        "xss",
+        "owasp-a03"
+      ]
+    },
+    {
+      "title": "Unrestricted File Upload",
+      "category": "Input Validation",
+      "severity": "high",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "description": "Uploaded files are validated by extension only and are stored in a web-accessible location.",
+      "impact": "Upload of web shells or malicious content leading to code execution.",
+      "recommendation": "- Validate content type and magic bytes.\n- Store outside the web root with random names.\n- Scan uploads for malware.",
+      "references": [
+        "https://owasp.org/www-community/vulnerabilities/Unrestricted_File_Upload"
+      ],
+      "tags": [
+        "upload",
+        "rce"
+      ]
+    },
+    {
+      "title": "Verbose Error Messages / Stack Traces",
+      "category": "Information Disclosure",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "description": "Unhandled errors return stack traces, framework versions and internal paths to the client.",
+      "impact": "Reveals implementation details that help an attacker plan further attacks.",
+      "recommendation": "Return generic error messages and log details server-side only.",
+      "references": [
+        "https://cwe.mitre.org/data/definitions/209.html"
+      ],
+      "tags": [
+        "information-disclosure"
+      ]
+    },
+    {
+      "title": "Weak Password Policy",
+      "category": "Authentication",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "description": "The application accepts short and commonly used passwords and does not check them against breached-password lists.",
+      "impact": "Accounts are more susceptible to guessing and credential-stuffing attacks.",
+      "recommendation": "- Require a minimum of 12 characters.\n- Reject known-breached passwords.\n- Enforce MFA for sensitive roles.",
+      "references": [
+        "https://pages.nist.gov/800-63-3/sp800-63b.html"
+      ],
+      "tags": [
+        "passwords",
+        "authentication"
+      ]
+    }
+  ]
+}

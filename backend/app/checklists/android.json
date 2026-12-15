@@ -1,0 +1,2030 @@
+{
+  "key": "android",
+  "name": "Android Application",
+  "asset_type": "android",
+  "version": "1.0",
+  "description": "Security testing checklist for Android applications based on OWASP MASVS v2 and MASTG, covering storage, cryptography, authentication, network, platform interaction, code quality, resilience and privacy.",
+  "sections": [
+    "Storage",
+    "Cryptography",
+    "Authentication",
+    "Network",
+    "Platform Interaction",
+    "Code Quality",
+    "Resilience",
+    "Privacy"
+  ],
+  "templates": [
+    {
+      "title": "Sensitive Data Stored Insecurely on Device",
+      "category": "M9:2024 – Insecure Data Storage",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:P/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "description": "The mobile application stores sensitive data such as session tokens, credentials or personal information in plaintext within its local storage. The data resides in files, preferences or databases that can be read from a compromised, rooted or jailbroken device, or from a device backup.",
+      "impact": "An attacker with physical or privileged access to the device, or to a backup of it, may extract session tokens, credentials and personal data to hijack accounts and commit fraud.",
+      "recommendation": "- Avoid storing sensitive data on the device unless it is strictly required for the application to function.\n- Encrypt any sensitive data that must be stored using keys protected by the Android Keystore or the iOS Keychain.\n- Remove cached sensitive data when the user logs out or the session expires.",
+      "references": [
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage",
+        "CWE-312 – Cleartext Storage of Sensitive Information – https://cwe.mitre.org/data/definitions/312.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Sensitive Data Exposed in Application Logs",
+      "category": "M9:2024 – Insecure Data Storage",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+      "description": "The mobile application writes sensitive information such as tokens, credentials, personal data or full API requests to the system log. Log output may be read by debugging tools, crash reporting services or, on older platforms, other applications on the device.",
+      "impact": "An attacker with access to the device logs may obtain session tokens, credentials or customer data and use them to impersonate the user or access their accounts.",
+      "recommendation": "- Remove logging statements that output sensitive data from production builds.\n- Strip debug and verbose log calls at build time using tools such as R8/ProGuard rules or compiler flags.\n- Mask or omit tokens, credentials and personal data in any logs that must be retained.",
+      "references": [
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage",
+        "CWE-532 – Insertion of Sensitive Information into Log File – https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Missing Certificate Pinning",
+      "category": "M5:2024 – Insecure Communication",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:A/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:N",
+      "description": "The mobile application does not implement certificate pinning, or its pinning can be trivially bypassed, and trusts any certificate signed by a certificate authority in the device trust store. Traffic between the application and its backend can therefore be intercepted by a proxy whose certificate is installed on the device.",
+      "impact": "An attacker able to install a certificate or compromise a trusted authority may intercept and modify sensitive traffic, exposing credentials, session tokens and financial transactions.",
+      "recommendation": "- Implement certificate or public key pinning for all backend hosts using the platform network security configuration or a vetted networking library.\n- Include backup pins and a controlled pin rotation process to avoid service outages.\n- Combine pinning with runtime integrity checks to make bypass through instrumentation more difficult.",
+      "references": [
+        "OWASP Mobile Top 10 M5:2024 – Insecure Communication – https://owasp.org/www-project-mobile-top-10/2023-risks/m5-insecure-communication",
+        "CWE-295 – Improper Certificate Validation – https://cwe.mitre.org/data/definitions/295.html",
+        "OWASP Pinning Cheat Sheet – https://cheatsheetseries.owasp.org/cheatsheets/Pinning_Cheat_Sheet.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Cleartext Network Traffic",
+      "category": "M5:2024 – Insecure Communication",
+      "severity": "high",
+      "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "The mobile application transmits data over unencrypted HTTP or permits cleartext connections in its network configuration. Requests and responses sent over these connections are readable and modifiable by anyone on the network path.",
+      "impact": "An attacker on the same network may intercept or modify traffic to steal credentials and session tokens, inject malicious content and tamper with transactions.",
+      "recommendation": "- Enforce TLS for all network connections and remove any cleartext HTTP endpoints.\n- Disable cleartext traffic in the platform network configuration, such as `usesCleartextTraffic` on Android and App Transport Security on iOS.\n- Enable HTTP Strict Transport Security on backend services.",
+      "references": [
+        "OWASP Mobile Top 10 M5:2024 – Insecure Communication – https://owasp.org/www-project-mobile-top-10/2023-risks/m5-insecure-communication",
+        "CWE-319 – Cleartext Transmission of Sensitive Information – https://cwe.mitre.org/data/definitions/319.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Insecure Cryptographic Implementation",
+      "category": "M10:2024 – Insufficient Cryptography",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "The mobile application uses weak or incorrectly implemented cryptography, such as hard-coded keys, the ECB mode, static initialisation vectors, insecure random number generators or deprecated hash algorithms. These weaknesses reduce the protection of data that the application encrypts, signs or hashes.",
+      "impact": "An attacker may recover keys or plaintext, forge protected values and decrypt locally stored or transmitted data, undermining the confidentiality and integrity of sensitive information.",
+      "recommendation": "- Use modern authenticated algorithms such as AES-GCM with unique random nonces and SHA-256 or stronger hash functions.\n- Generate and store keys in hardware-backed storage such as the Android Keystore or the iOS Keychain and Secure Enclave instead of embedding them in code.\n- Use cryptographically secure random number generators for keys, nonces and tokens.",
+      "references": [
+        "OWASP Mobile Top 10 M10:2024 – Insufficient Cryptography – https://owasp.org/www-project-mobile-top-10/2023-risks/m10-insufficient-cryptography",
+        "CWE-327 – Use of a Broken or Risky Cryptographic Algorithm – https://cwe.mitre.org/data/definitions/327.html",
+        "OWASP Cryptographic Storage Cheat Sheet – https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Biometric Authentication Bypass",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:P/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "The mobile application implements biometric authentication as an event-based check that is not bound to a cryptographic operation. The result of the biometric prompt can be forced to succeed through runtime instrumentation without a valid biometric match.",
+      "impact": "An attacker with physical access to an unlocked or rooted device may bypass the biometric prompt and gain access to the authenticated session and its sensitive functions.",
+      "recommendation": "- Bind biometric authentication to a Keystore or Keychain key that requires user authentication and is used to unlock a secret needed by the backend.\n- Invalidate biometric-bound keys when new biometrics are enrolled on the device.\n- Validate the unlocked secret or signature on the server before granting access.",
+      "references": [
+        "OWASP Mobile Top 10 M3:2024 – Insecure Authentication/Authorization – https://owasp.org/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization",
+        "CWE-287 – Improper Authentication – https://cwe.mitre.org/data/definitions/287.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Missing Root/Jailbreak Detection",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "description": "The mobile application does not detect, or does not respond to, execution on a rooted or jailbroken device. Existing checks, where present, can be bypassed with common tooling without modifying the application package.",
+      "impact": "An attacker may run the application in a compromised environment to inspect its storage and memory, bypass client-side controls and facilitate further attacks against the user and backend.",
+      "recommendation": "- Implement multiple layered root and jailbreak detection checks that are executed at start-up and before sensitive operations.\n- Respond to detection by restricting sensitive functionality and reporting the event to the backend.\n- Use platform attestation such as Play Integrity or App Attest and verify the verdict on the server.",
+      "references": [
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection",
+        "CWE-919 – Weaknesses in Mobile Applications – https://cwe.mitre.org/data/definitions/919.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Missing Anti-Tampering and Anti-Hooking Controls",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "description": "The mobile application does not detect repackaging, debugging or dynamic instrumentation frameworks such as Frida. The application runs normally after being modified, re-signed or hooked at runtime.",
+      "impact": "An attacker may modify or hook the application to disable security controls, manipulate business logic and distribute trojanised copies targeting customers.",
+      "recommendation": "- Implement integrity checks that verify the application signature and code at runtime.\n- Detect debuggers, hooking frameworks and instrumentation tools, and restrict sensitive functionality when they are found.\n- Verify device and application integrity on the server using platform attestation services.",
+      "references": [
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection",
+        "CWE-693 – Protection Mechanism Failure – https://cwe.mitre.org/data/definitions/693.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Insufficient Code Obfuscation",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "description": "The mobile application binary is not obfuscated, and class, method and variable names reveal the internal logic in decompiled code. Security-relevant code such as root detection, pinning and cryptography is easy to locate and analyse.",
+      "impact": "An attacker may reverse engineer the application quickly to understand its security controls, locate secrets and develop targeted bypasses or malicious clones.",
+      "recommendation": "- Enable code shrinking and identifier obfuscation for release builds.\n- Apply stronger obfuscation such as string encryption and control flow obfuscation to security-sensitive code.\n- Avoid relying on obscurity alone and keep sensitive logic on the server.",
+      "references": [
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection",
+        "CWE-656 – Reliance on Security Through Obscurity – https://cwe.mitre.org/data/definitions/656.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Sensitive Data Exposed in Screenshots / App Switcher",
+      "category": "M9:2024 – Insecure Data Storage",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:P/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "description": "The mobile application does not prevent screenshots, screen recording or the app switcher snapshot of screens that display sensitive data. Account details, balances or one-time codes remain visible in the recent applications view and in captured images.",
+      "impact": "An attacker with brief physical access to the device, or a malicious application with screen capture rights, may obtain sensitive account and personal information shown by the application.",
+      "recommendation": "- Mark screens that display sensitive data as secure, for example with `FLAG_SECURE` on Android.\n- Hide or blur sensitive content before the application moves to the background on iOS and Android.\n- Limit the sensitive data rendered on screen to what the user needs.",
+      "references": [
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage",
+        "CWE-200 – Exposure of Sensitive Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/200.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Insecure WebView Configuration",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:N",
+      "description": "The mobile application configures its WebView components insecurely, for example by enabling JavaScript bridges, file access or loading URLs that are not restricted to trusted origins. Untrusted content rendered in the WebView can interact with native functionality or local files.",
+      "impact": "An attacker may inject or load malicious web content to execute script within the application context, invoke exposed native methods and steal tokens or local files.",
+      "recommendation": "- Load only trusted HTTPS origins in WebViews and validate any URL received from external input against an allow list.\n- Disable JavaScript, file access and universal file access unless they are strictly required.\n- Expose native interfaces only to trusted content and limit them to the minimum required methods.",
+      "references": [
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation",
+        "CWE-749 – Exposed Dangerous Method or Function – https://cwe.mitre.org/data/definitions/749.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Insecure Deep Link Handling",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+      "description": "The mobile application processes deep links or custom URL schemes without validating their parameters or verifying the link origin. Crafted links can trigger sensitive actions, open arbitrary content or pass attacker-controlled data to internal components.",
+      "impact": "An attacker may send a crafted link to a user to trigger unintended actions, load malicious content within the application or capture data delivered through the link.",
+      "recommendation": "- Use verified links such as Android App Links and iOS Universal Links instead of custom schemes for sensitive flows.\n- Validate and sanitise all deep link parameters before use.\n- Require user confirmation and re-authentication before deep links trigger sensitive actions.",
+      "references": [
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation",
+        "CWE-939 – Improper Authorization in Handler for Custom URL Scheme – https://cwe.mitre.org/data/definitions/939.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Excessive Application Permissions",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N",
+      "description": "The mobile application requests permissions that are not required for its documented functionality. Each unnecessary permission increases the personal data and device capabilities that are accessible if the application is compromised.",
+      "impact": "An attacker who compromises the application or a bundled component may abuse the unnecessary permissions to access personal data or device features beyond what the user expects.",
+      "recommendation": "- Remove permissions that are not required for the application functionality.\n- Request runtime permissions only when the related feature is used and explain the purpose to the user.\n- Review permissions introduced by third-party libraries before each release.",
+      "references": [
+        "OWASP Mobile Top 10 M6:2024 – Inadequate Privacy Controls – https://owasp.org/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls",
+        "CWE-250 – Execution with Unnecessary Privileges – https://cwe.mitre.org/data/definitions/250.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Sensitive Data Leaked via Clipboard / Keyboard Cache",
+      "category": "M9:2024 – Insecure Data Storage",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "description": "The mobile application allows sensitive values to be copied to the clipboard or cached by the keyboard. Input fields for credentials, card numbers or one-time codes do not disable autocorrect, suggestions or copy actions.",
+      "impact": "An attacker or malicious application with clipboard or keyboard access may read credentials, card numbers and other sensitive values entered by the user.",
+      "recommendation": "- Disable copy actions and keyboard suggestions on fields that handle sensitive data.\n- Use password or no-suggestion input types for credential and code fields.\n- Clear clipboard content set by the application after a short period and mark it as sensitive where supported.",
+      "references": [
+        "OWASP Mobile Top 10 M9:2024 – Insecure Data Storage – https://owasp.org/www-project-mobile-top-10/2023-risks/m9-insecure-data-storage",
+        "CWE-200 – Exposure of Sensitive Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/200.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Improper TLS Certificate Validation in Mobile Application",
+      "category": "M5:2024 – Insecure Communication",
+      "severity": "high",
+      "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "The mobile application does not properly validate server certificates, for example by accepting any certificate, trusting user-installed authorities or ignoring TLS errors in WebViews. Connections can be intercepted with a self-signed or attacker-issued certificate.",
+      "impact": "An attacker on the network path may intercept and modify encrypted traffic without user interaction, exposing credentials, session tokens and financial transactions.",
+      "recommendation": "- Use the platform default certificate and hostname validation and remove custom trust managers or verifiers that accept all certificates.\n- Restrict trust anchors to system authorities in release builds and do not trust user-installed certificates.\n- Cancel WebView loads on TLS errors instead of proceeding.",
+      "references": [
+        "OWASP Mobile Top 10 M5:2024 – Insecure Communication – https://owasp.org/www-project-mobile-top-10/2023-risks/m5-insecure-communication",
+        "CWE-295 – Improper Certificate Validation – https://cwe.mitre.org/data/definitions/295.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Insecure Session Handling in Mobile Application",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "The mobile application backend does not invalidate session or refresh tokens on logout, password change or inactivity. Tokens obtained from the application remain valid long after the user session should have ended.",
+      "impact": "An attacker who obtains a token from the device, logs or network may reuse it to access the account and perform transactions after the user has logged out.",
+      "recommendation": "- Invalidate access and refresh tokens on the server when the user logs out or changes credentials.\n- Enforce short token lifetimes and inactivity timeouts on the server.\n- Bind refresh tokens to the device and rotate them on each use.",
+      "references": [
+        "OWASP Mobile Top 10 M3:2024 – Insecure Authentication/Authorization – https://owasp.org/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization",
+        "CWE-613 – Insufficient Session Expiration – https://cwe.mitre.org/data/definitions/613.html",
+        "OWASP Session Management Cheat Sheet – https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Client-Side Enforcement of Authentication Controls",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "severity": "high",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "The mobile application enforces authentication or authorisation decisions on the device, such as validating a PIN locally or trusting a client-side root or integrity check. The backend accepts requests without independently verifying these decisions.",
+      "impact": "An attacker may bypass the local checks through instrumentation or direct API calls to access protected functionality and data without valid credentials.",
+      "recommendation": "- Enforce all authentication and authorisation decisions on the server.\n- Verify device and application integrity verdicts on the server rather than trusting a client-supplied flag.\n- Require server-validated credentials or cryptographic proof before unlocking sensitive functions.",
+      "references": [
+        "OWASP Mobile Top 10 M3:2024 – Insecure Authentication/Authorization – https://owasp.org/www-project-mobile-top-10/2023-risks/m3-insecure-authentication-authorization",
+        "CWE-602 – Client-Side Enforcement of Server-Side Security – https://cwe.mitre.org/data/definitions/602.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Sensitive Data Shared with Third-Party SDKs",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "description": "The mobile application sends personal or financial data to third-party analytics, advertising or crash reporting services. Identifiers such as names, account numbers, phone numbers or tokens are included in event data sent outside the organisation.",
+      "impact": "An attacker who compromises the third-party service, or the service provider itself, may access customer personal and financial data, exposing the organisation to privacy and regulatory consequences.",
+      "recommendation": "- Remove personal and financial data from analytics events, crash reports and third-party SDK calls.\n- Review the data collected by each third-party SDK and disable unnecessary automatic collection.\n- Document third-party data flows and obtain user consent where required.",
+      "references": [
+        "OWASP Mobile Top 10 M6:2024 – Inadequate Privacy Controls – https://owasp.org/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls",
+        "CWE-359 – Exposure of Private Personal Information to an Unauthorized Actor – https://cwe.mitre.org/data/definitions/359.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Excessive Data Exposure in API Responses",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+      "description": "The backend API used by the mobile application returns more personal or sensitive data than the application displays or needs. The application filters the data on the client, while the full records remain visible in the HTTP responses.",
+      "impact": "An authenticated user may intercept the API responses to collect personal or sensitive data that is not intended to be shown, increasing the impact of any account or traffic compromise.",
+      "recommendation": "- Return only the fields that the client needs for each API response.\n- Mask sensitive values such as full card and account numbers on the server.\n- Review API response schemas for personal data before each release.",
+      "references": [
+        "OWASP Mobile Top 10 M6:2024 – Inadequate Privacy Controls – https://owasp.org/www-project-mobile-top-10/2023-risks/m6-inadequate-privacy-controls",
+        "CWE-213 – Exposure of Sensitive Information Due to Incompatible Policies – https://cwe.mitre.org/data/definitions/213.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "title": "Exported Android Components Without Protection",
+      "category": "M8:2024 – Security Misconfiguration",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+      "description": "The Android application exports activities, services or broadcast receivers that are not protected by a permission. Other applications on the device can start these components directly and pass arbitrary data to them.",
+      "impact": "An attacker may use a malicious application on the device to bypass authentication screens, trigger internal functionality or inject data into the application.",
+      "recommendation": "- Set `android:exported=\"false\"` on all components that do not need to be reachable by other applications.\n- Protect necessary exported components with signature-level permissions.\n- Validate all data received through intents before use.",
+      "references": [
+        "OWASP Mobile Top 10 M8:2024 – Security Misconfiguration – https://owasp.org/www-project-mobile-top-10/2023-risks/m8-security-misconfiguration",
+        "CWE-926 – Improper Export of Android Application Components – https://cwe.mitre.org/data/definitions/926.html"
+      ],
+      "tags": [
+        "mobile",
+        "android"
+      ]
+    },
+    {
+      "title": "Android Application Backup Enabled",
+      "category": "M8:2024 – Security Misconfiguration",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:P/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "description": "The Android application allows its private data to be backed up through `android:allowBackup` or unrestricted backup rules. Application files, preferences and databases can be extracted through ADB backup or device-to-device transfer.",
+      "impact": "An attacker with brief physical access to an unlocked device may extract the application data, including tokens and personal information, without root privileges.",
+      "recommendation": "- Set `android:allowBackup=\"false\"` or define backup rules that exclude sensitive files.\n- Use `dataExtractionRules` and `fullBackupContent` to control cloud backup and device transfer on newer Android versions.\n- Encrypt sensitive data at rest with Keystore-protected keys.",
+      "references": [
+        "OWASP Mobile Top 10 M8:2024 – Security Misconfiguration – https://owasp.org/www-project-mobile-top-10/2023-risks/m8-security-misconfiguration",
+        "CWE-530 – Exposure of Backup File to an Unauthorized Control Sphere – https://cwe.mitre.org/data/definitions/530.html"
+      ],
+      "tags": [
+        "mobile",
+        "android"
+      ]
+    },
+    {
+      "title": "Android Application Debuggable",
+      "category": "M8:2024 – Security Misconfiguration",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:P/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "description": "The Android application is built with `android:debuggable` set to true. A debugger can be attached to the application process and its private data directory can be accessed without root privileges.",
+      "impact": "An attacker with access to the device may attach a debugger to read memory, alter runtime behaviour and extract private application data, bypassing client-side security controls.",
+      "recommendation": "- Set `android:debuggable` to false for all release builds.\n- Enforce release build checks in the CI pipeline to prevent debuggable packages being published.",
+      "references": [
+        "OWASP Mobile Top 10 M8:2024 – Security Misconfiguration – https://owasp.org/www-project-mobile-top-10/2023-risks/m8-security-misconfiguration",
+        "CWE-489 – Active Debug Code – https://cwe.mitre.org/data/definitions/489.html"
+      ],
+      "tags": [
+        "mobile",
+        "android"
+      ]
+    },
+    {
+      "title": "Content Provider Injection / Path Traversal",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "severity": "high",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N",
+      "description": "The Android application exposes a content provider that builds database queries or file paths from caller-supplied input without validation. Other applications can inject SQL or traverse paths to read data outside the intended scope.",
+      "impact": "An attacker may use a malicious application on the device to read or modify private databases and files of the application, exposing tokens and customer data.",
+      "recommendation": "- Set `android:exported=\"false\"` on content providers that are not intended for other applications.\n- Use parameterised selection arguments and projection allow lists for all queries.\n- Canonicalise requested file paths and verify that they remain within the intended directory.",
+      "references": [
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation",
+        "CWE-89 – Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection') – https://cwe.mitre.org/data/definitions/89.html",
+        "CWE-22 – Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal') – https://cwe.mitre.org/data/definitions/22.html"
+      ],
+      "tags": [
+        "mobile",
+        "android"
+      ]
+    },
+    {
+      "title": "Insecure Android Intent Handling",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "severity": "medium",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N",
+      "description": "The Android application sends sensitive data through implicit intents or broadcasts, or creates mutable pending intents with an implicit base intent. Other applications can register matching components to intercept or redirect these intents.",
+      "impact": "An attacker may use a malicious application to intercept sensitive data, hijack pending intents and perform actions with the identity and permissions of the application.",
+      "recommendation": "- Use explicit intents with a defined component or package for any intent carrying sensitive data.\n- Create pending intents with `FLAG_IMMUTABLE` and an explicit base intent.\n- Protect broadcasts with signature permissions or use local in-process communication.",
+      "references": [
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation",
+        "CWE-927 – Use of Implicit Intent for Sensitive Communication – https://cwe.mitre.org/data/definitions/927.html"
+      ],
+      "tags": [
+        "mobile",
+        "android"
+      ]
+    },
+    {
+      "title": "Missing Tapjacking Protection on Android",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:N",
+      "description": "The Android application does not protect sensitive screens against overlay attacks. Touch events are accepted while another application draws a window over the interface.",
+      "impact": "An attacker may use a malicious overlay application to trick the user into approving transactions, granting permissions or entering credentials into a fake interface.",
+      "recommendation": "- Set `filterTouchesWhenObscured` on sensitive views or reject touch events flagged as obscured.\n- Use `setHideOverlayWindows(true)` on sensitive activities for Android 12 and later.",
+      "references": [
+        "OWASP Mobile Top 10 M4:2024 – Insufficient Input/Output Validation – https://owasp.org/www-project-mobile-top-10/2023-risks/m4-insufficient-input-output-validation",
+        "CWE-1021 – Improper Restriction of Rendered UI Layers or Frames – https://cwe.mitre.org/data/definitions/1021.html"
+      ],
+      "tags": [
+        "mobile",
+        "android"
+      ]
+    },
+    {
+      "title": "Outdated Minimum Android SDK Version",
+      "category": "M8:2024 – Security Misconfiguration",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "description": "The Android application declares a minimum SDK version that allows installation on Android releases that no longer receive security updates. Platform security features and fixes available in newer versions cannot be relied upon.",
+      "impact": "An attacker may target users on outdated Android versions with known platform vulnerabilities to compromise the device and the application data.",
+      "recommendation": "- Raise `minSdkVersion` to a supported Android release in line with the organisation risk appetite.\n- Warn users or restrict sensitive functions on devices running unsupported Android versions.",
+      "references": [
+        "OWASP Mobile Top 10 M8:2024 – Security Misconfiguration – https://owasp.org/www-project-mobile-top-10/2023-risks/m8-security-misconfiguration",
+        "CWE-1104 – Use of Unmaintained Third Party Components – https://cwe.mitre.org/data/definitions/1104.html"
+      ],
+      "tags": [
+        "mobile",
+        "android"
+      ]
+    },
+    {
+      "title": "Missing Binary Hardening in Android Native Libraries",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "description": "The native libraries bundled with the Android application are compiled without standard exploit mitigations such as stack canaries, full RELRO or position-independent code, or use unsafe memory functions. Memory corruption bugs in these libraries are easier to exploit.",
+      "impact": "An attacker may exploit memory corruption flaws in the native code to execute arbitrary code within the application context and access its data.",
+      "recommendation": "- Compile native code with stack protection, full RELRO, PIE and FORTIFY_SOURCE enabled.\n- Replace unsafe functions such as `strcpy` and `sprintf` with bounded alternatives.\n- Keep the NDK and bundled native libraries up to date.",
+      "references": [
+        "OWASP Mobile Top 10 M7:2024 – Insufficient Binary Protections – https://owasp.org/www-project-mobile-top-10/2023-risks/m7-insufficient-binary-protection",
+        "CWE-119 – Improper Restriction of Operations within the Bounds of a Memory Buffer – https://cwe.mitre.org/data/definitions/119.html"
+      ],
+      "tags": [
+        "mobile",
+        "android"
+      ]
+    },
+    {
+      "title": "Debug Code and Test Functionality in Production Build",
+      "category": "M8:2024 – Security Misconfiguration",
+      "severity": "low",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "description": "The mobile application release build contains debug menus, test endpoints, staging URLs or verbose error handling. These features are reachable or discoverable through decompilation or hidden user interface actions.",
+      "impact": "An attacker may use the leftover debug functionality to change the backend environment, bypass controls or obtain internal information that facilitates further attacks.",
+      "recommendation": "- Remove debug menus, test code and non-production endpoints from release builds using build variants.\n- Return generic error messages to users and log technical details only on the server.",
+      "references": [
+        "OWASP Mobile Top 10 M8:2024 – Security Misconfiguration – https://owasp.org/www-project-mobile-top-10/2023-risks/m8-security-misconfiguration",
+        "CWE-489 – Active Debug Code – https://cwe.mitre.org/data/definitions/489.html"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "AND-STOR-01",
+      "section": "Storage",
+      "title": "Sensitive Data in SharedPreferences",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that tokens, credentials and personal data are not stored in plaintext in SharedPreferences, which are readable on rooted devices and via backups.",
+      "applies_when": "",
+      "preconditions": "Rooted device or emulator with adb access; target APK installed and pulled with adb.",
+      "steps": "1. Log in and use the main features (including 'remember me') so the app persists state.\n2. Dump the preferences: adb shell su -c 'cat /data/data/<pkg>/shared_prefs/*.xml'.\n3. Search for tokens, JWTs, passwords, PINs, account/card numbers and Base64 blobs; decode anything encoded.\n4. If EncryptedSharedPreferences is used, confirm the master key is in AndroidKeyStore and not alongside the file.\n5. Log out and repeat to confirm sensitive entries are removed.",
+      "pass_criteria": "No sensitive values in plaintext; any stored secrets are encrypted with Keystore-backed keys and cleared on logout.",
+      "fail_criteria": "Tokens, credentials or PII are stored in plaintext or reversibly encoded, or remain after logout.",
+      "evidence": "Path and content of the preference file with the sensitive value highlighted (redacted), and the logout state.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Cannot read device storage. From Burp history, identify the access/refresh token formats and long-lived values so the tester knows which strings to search for on the device."
+      },
+      "tools": [
+        "adb",
+        "objection",
+        "MobSF"
+      ],
+      "commands": [
+        "adb shell su -c 'ls -la /data/data/<pkg>/shared_prefs/'",
+        "adb shell su -c 'cat /data/data/<pkg>/shared_prefs/*.xml'",
+        "objection -g <pkg> explore -s 'android keystore list'"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-1 - https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "OWASP MASTG-TEST-0001 - https://mas.owasp.org/MASTG/tests/android/MASVS-STORAGE/MASTG-TEST-0001/",
+        "CWE-312 - https://cwe.mitre.org/data/definitions/312.html"
+      ],
+      "templates": [
+        "Sensitive Data Stored Insecurely on Device"
+      ]
+    },
+    {
+      "id": "AND-STOR-02",
+      "section": "Storage",
+      "title": "Sensitive Data in Local Databases",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that SQLite, Room or Realm databases and WebView storage do not hold sensitive data in plaintext.",
+      "applies_when": "",
+      "preconditions": "Rooted device or emulator with adb access; target APK installed and pulled with adb.",
+      "steps": "1. List database files: adb shell su -c 'ls -la /data/data/<pkg>/databases/ /data/data/<pkg>/files/ /data/data/<pkg>/app_webview/'.\n2. Pull the databases (including -wal/-shm files) and open them with sqlite3 or DB Browser; open .realm files with Realm Studio.\n3. Review tables for tokens, transaction history, account numbers, cached API responses and credentials.\n4. If SQLCipher is used, locate how the key is derived (jadx: search 'SQLiteDatabase.openOrCreateDatabase', 'PRAGMA key') and whether it is hard-coded.",
+      "pass_criteria": "Databases contain no sensitive data, or are encrypted with a key protected by the Android Keystore.",
+      "fail_criteria": "Sensitive data is readable in plaintext, or the database key is hard-coded/derivable from the APK.",
+      "evidence": "File listing, table dump screenshot showing sensitive columns (redacted), and the key derivation code if relevant.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "adb",
+        "sqlite3",
+        "jadx",
+        "Realm Studio"
+      ],
+      "commands": [
+        "adb shell su -c 'cp -r /data/data/<pkg>/databases /sdcard/dbs' && adb pull /sdcard/dbs",
+        "sqlite3 dbs/<name>.db '.tables' '.dump'"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-1 - https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "OWASP MASTG-TEST-0001 - https://mas.owasp.org/MASTG/tests/android/MASVS-STORAGE/MASTG-TEST-0001/",
+        "CWE-312 - https://cwe.mitre.org/data/definitions/312.html"
+      ],
+      "templates": [
+        "Sensitive Data Stored Insecurely on Device"
+      ]
+    },
+    {
+      "id": "AND-STOR-03",
+      "section": "Storage",
+      "title": "Sensitive Files on External or Shared Storage",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that the app does not write sensitive data to external/shared storage or world-readable files, which other apps can access.",
+      "applies_when": "",
+      "preconditions": "Rooted device or emulator with adb access; target APK installed and pulled with adb.",
+      "steps": "1. Exercise features that export or download data (statements, receipts, images, cache).\n2. List shared storage: adb shell ls -laR /sdcard/Android/data/<pkg>/ /sdcard/Download/ /sdcard/Documents/.\n3. Check internal files for world-readable mode: adb shell su -c 'find /data/data/<pkg> -perm -o+r -type f'.\n4. In jadx, search for getExternalStorageDirectory, getExternalFilesDir, MODE_WORLD_READABLE and openFileOutput usage.",
+      "pass_criteria": "No sensitive data is written to shared storage and internal files are private to the app.",
+      "fail_criteria": "Statements, tokens, PII or cached responses are present on external storage or in world-readable files.",
+      "evidence": "File paths, permissions and a redacted view of the sensitive content.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "adb",
+        "jadx"
+      ],
+      "commands": [
+        "adb shell ls -laR /sdcard/Android/data/<pkg>/",
+        "adb shell su -c 'find /data/data/<pkg> -perm -o+r -type f'"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-1 - https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "OWASP MASTG-TEST-0001 - https://mas.owasp.org/MASTG/tests/android/MASVS-STORAGE/MASTG-TEST-0001/",
+        "CWE-922 - https://cwe.mitre.org/data/definitions/922.html"
+      ],
+      "templates": [
+        "Sensitive Data Stored Insecurely on Device"
+      ]
+    },
+    {
+      "id": "AND-STOR-04",
+      "section": "Storage",
+      "title": "Sensitive Data in Logcat",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that the app does not write tokens, credentials, PII or full HTTP bodies to the system log.",
+      "applies_when": "",
+      "preconditions": "Device or emulator with USB debugging enabled; app installed.",
+      "steps": "1. Clear the log and filter by the app PID: adb logcat -c; adb logcat --pid=$(adb shell pidof -s <pkg>).\n2. Perform login, OTP entry, transfers and profile views while capturing the log.\n3. Search the capture for passwords, OTPs, Bearer tokens, account/card numbers and OkHttp logging-interceptor output.\n4. In jadx, search for Log.d/Log.v/System.out and HttpLoggingInterceptor.Level.BODY to find residual logging.",
+      "pass_criteria": "No sensitive data appears in logcat during any tested flow.",
+      "fail_criteria": "Credentials, tokens, OTPs, PII or request/response bodies are logged.",
+      "evidence": "Logcat excerpt with the sensitive line highlighted (redacted) and the logging code location.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Cannot read logcat. The AI can list the token, OTP and account values seen in Burp traffic so the tester can grep the logcat capture for them."
+      },
+      "tools": [
+        "adb",
+        "jadx",
+        "pidcat"
+      ],
+      "commands": [
+        "adb logcat -c",
+        "adb logcat --pid=$(adb shell pidof -s <pkg>) > logcat.txt",
+        "grep -iE 'token|bearer|password|otp|authorization' logcat.txt"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-2 - https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "OWASP MASTG-TEST-0003 - https://mas.owasp.org/MASTG/tests/android/MASVS-STORAGE/MASTG-TEST-0003/",
+        "CWE-532 - https://cwe.mitre.org/data/definitions/532.html"
+      ],
+      "templates": [
+        "Sensitive Data Exposed in Application Logs"
+      ]
+    },
+    {
+      "id": "AND-STOR-05",
+      "section": "Storage",
+      "title": "Application Backup Enabled",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that private app data cannot be extracted through ADB backup or device transfer without root.",
+      "applies_when": "",
+      "preconditions": "APK pulled with adb; non-rooted test device for the backup check.",
+      "steps": "1. Decompile the APK (apktool d app.apk) and check AndroidManifest.xml for android:allowBackup, fullBackupContent and dataExtractionRules.\n2. If backup is allowed, run adb backup -f app.ab -noapk <pkg> on Android 11 or lower (or check rules for Android 12+ transfer).\n3. Convert the archive: java -jar abe.jar unpack app.ab app.tar and extract it.\n4. Review the extracted shared_prefs, databases and files for sensitive data.",
+      "pass_criteria": "allowBackup is false, or backup rules exclude all sensitive files.",
+      "fail_criteria": "Backups are permitted and the extracted archive contains tokens, credentials or PII.",
+      "evidence": "Manifest excerpt, backup command output and listing/content of sensitive extracted files.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "apktool",
+        "adb",
+        "Android Backup Extractor"
+      ],
+      "commands": [
+        "apktool d app.apk -o app_src",
+        "adb backup -f app.ab -noapk <pkg>",
+        "java -jar abe.jar unpack app.ab app.tar"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-2 - https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "OWASP MASTG-TEST-0009 - https://mas.owasp.org/MASTG/tests/android/MASVS-STORAGE/MASTG-TEST-0009/",
+        "CWE-530 - https://cwe.mitre.org/data/definitions/530.html"
+      ],
+      "templates": [
+        "Android Application Backup Enabled"
+      ]
+    },
+    {
+      "id": "AND-STOR-06",
+      "section": "Storage",
+      "title": "Keyboard Cache on Sensitive Input Fields",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that sensitive input fields disable suggestions so values are not learned by the keyboard dictionary.",
+      "applies_when": "",
+      "preconditions": "Device with a learning keyboard (e.g. Gboard) enabled.",
+      "steps": "1. In apktool output, review layout XML for sensitive EditText fields and their android:inputType.\n2. Confirm password/PIN/card fields use textPassword, numberPassword or textNoSuggestions|textVisiblePassword.\n3. Type a unique marker into each sensitive field, then type its first letters into another app and check whether the keyboard suggests it.",
+      "pass_criteria": "Sensitive fields use non-caching input types and the marker is never suggested.",
+      "fail_criteria": "The keyboard learns and suggests values entered in sensitive fields.",
+      "evidence": "Layout XML excerpt and screenshot of the keyboard suggesting the sensitive marker.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "apktool",
+        "jadx"
+      ],
+      "commands": [
+        "grep -rn 'inputType' app_src/res/layout/"
+      ],
+      "references": [
+        "OWASP MASVS-STORAGE-2 - https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+        "CWE-524 - https://cwe.mitre.org/data/definitions/524.html"
+      ],
+      "templates": [
+        "Sensitive Data Leaked via Clipboard / Keyboard Cache"
+      ]
+    },
+    {
+      "id": "AND-STOR-07",
+      "section": "Storage",
+      "title": "Screenshots and Recent Apps Snapshot",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that screens showing sensitive data are protected with FLAG_SECURE so they are not captured in screenshots or the recents view.",
+      "applies_when": "",
+      "preconditions": "Device or emulator with the app installed.",
+      "steps": "1. Open sensitive screens (balance, account details, OTP, card details) and press the recents button.\n2. Attempt a screenshot and adb shell screencap -p /sdcard/s.png on the same screens.\n3. In jadx, search for FLAG_SECURE / setRecentsScreenshotEnabled to confirm coverage of all sensitive activities and dialogs.",
+      "pass_criteria": "Sensitive screens are blank/blocked in recents and screenshots fail.",
+      "fail_criteria": "Sensitive data is visible in the recents thumbnail or in captured screenshots.",
+      "evidence": "Recents view screenshot and the captured image showing sensitive data (redacted).",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "adb",
+        "jadx"
+      ],
+      "commands": [
+        "adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-3 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-200 - https://cwe.mitre.org/data/definitions/200.html"
+      ],
+      "templates": [
+        "Sensitive Data Exposed in Screenshots / App Switcher"
+      ]
+    },
+    {
+      "id": "AND-STOR-08",
+      "section": "Storage",
+      "title": "Sensitive Data Copied to Clipboard",
+      "category": "M9:2024 – Insecure Data Storage",
+      "objective": "Verifies that sensitive values (account numbers, OTPs, passwords) are not placed on, or left in, the system clipboard.",
+      "applies_when": "",
+      "preconditions": "Rooted device or emulator with Frida server running.",
+      "steps": "1. Check whether sensitive fields allow copy/cut via the long-press menu.\n2. Use any in-app 'copy' buttons (IBAN, account number) and read the clipboard: adb shell cmd clipboard get-primary-clip (Android 13+) or a clipboard reader app.\n3. Hook ClipboardManager.setPrimaryClip with Frida to log what the app writes and whether EXTRA_IS_SENSITIVE is set.\n4. Wait several minutes and check whether the app clears the clipboard.",
+      "pass_criteria": "Sensitive fields block copying, and any copied value is marked sensitive and cleared promptly.",
+      "fail_criteria": "Passwords, OTPs or other sensitive values are copied to the clipboard and persist.",
+      "evidence": "Frida output or clipboard reader screenshot showing the copied value.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "Frida",
+        "adb"
+      ],
+      "commands": [
+        "frida -U -f <pkg> -l clipboard_hook.js",
+        "adb shell cmd clipboard get-primary-clip"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-3 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-200 - https://cwe.mitre.org/data/definitions/200.html"
+      ],
+      "templates": [
+        "Sensitive Data Leaked via Clipboard / Keyboard Cache"
+      ]
+    },
+    {
+      "id": "AND-CRYP-01",
+      "section": "Cryptography",
+      "title": "Hard-coded Keys and API Secrets in the APK",
+      "category": "M1:2024 – Improper Credential Usage",
+      "objective": "Verifies that the APK does not contain hard-coded API keys, client secrets, private keys or credentials that can be extracted by decompilation.",
+      "applies_when": "",
+      "preconditions": "APK pulled with adb (adb shell pm path <pkg>; adb pull <path>).",
+      "steps": "1. Decompile the APK with jadx (jadx -d out app.apk) and apktool for resources.\n2. Run apkleaks or trufflehog over the output and grep for 'key', 'secret', 'password', 'Bearer', 'BEGIN PRIVATE KEY', AWS/Firebase/Google API key patterns.\n3. Inspect res/values/strings.xml, assets/, BuildConfig and native libraries (strings lib/*/*.so).\n4. Validate each candidate secret (e.g. query the third-party API with it) without causing changes.",
+      "pass_criteria": "No usable secrets, credentials or private keys are embedded in the APK.",
+      "fail_criteria": "Valid secrets, credentials or private keys are recoverable from the APK.",
+      "evidence": "File path and line of each secret (redacted), and proof that the secret is valid.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Cannot decompile the APK. In Burp history, look for static API keys, client secrets or Basic credentials sent identically by every client (e.g. x-api-key headers) and report them as candidates for the tester to confirm in the APK."
+      },
+      "tools": [
+        "jadx",
+        "apktool",
+        "apkleaks",
+        "trufflehog",
+        "MobSF"
+      ],
+      "commands": [
+        "jadx -d out app.apk",
+        "apkleaks -f app.apk -o leaks.txt",
+        "strings -n 8 lib/arm64-v8a/*.so | grep -iE 'key|secret|token'"
+      ],
+      "references": [
+        "OWASP MASVS-CRYPTO-2 - https://mas.owasp.org/MASVS/06-MASVS-CRYPTO/",
+        "CWE-798 - https://cwe.mitre.org/data/definitions/798.html"
+      ],
+      "templates": [
+        "Hard-coded Secrets in Mobile Application"
+      ]
+    },
+    {
+      "id": "AND-CRYP-02",
+      "section": "Cryptography",
+      "title": "Weak Cryptographic Algorithms and Modes",
+      "category": "M10:2024 – Insufficient Cryptography",
+      "objective": "Verifies that the app does not use broken algorithms or modes such as DES, RC4, ECB, MD5 or SHA-1 for security purposes.",
+      "applies_when": "",
+      "preconditions": "Decompiled APK; rooted device or emulator with Frida server for runtime confirmation.",
+      "steps": "1. In jadx, search for Cipher.getInstance, MessageDigest.getInstance, Mac.getInstance and SecretKeySpec.\n2. Flag transformations like 'AES' (defaults to ECB), 'AES/ECB/*', 'DES*', 'RC4', and digests MD5/SHA-1 used for passwords or integrity.\n3. Confirm at runtime with Frida/objection: objection -g <pkg> explore, then 'android hooking watch class_method javax.crypto.Cipher.getInstance --dump-args'.\n4. Map each finding to the data it protects to rate impact.",
+      "pass_criteria": "Only strong algorithms (e.g. AES-GCM, SHA-256+, HMAC-SHA256) are used for security functions.",
+      "fail_criteria": "Weak algorithms or ECB mode are used to protect sensitive data or for integrity/password hashing.",
+      "evidence": "Code excerpt and Frida output showing the transformation string and the protected data.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "jadx",
+        "Frida",
+        "objection",
+        "MobSF"
+      ],
+      "commands": [
+        "grep -rnE 'Cipher.getInstance|MessageDigest.getInstance' out/",
+        "objection -g <pkg> explore -s 'android hooking watch class_method javax.crypto.Cipher.getInstance --dump-args'"
+      ],
+      "references": [
+        "OWASP MASVS-CRYPTO-1 - https://mas.owasp.org/MASVS/06-MASVS-CRYPTO/",
+        "CWE-327 - https://cwe.mitre.org/data/definitions/327.html"
+      ],
+      "templates": [
+        "Insecure Cryptographic Implementation"
+      ]
+    },
+    {
+      "id": "AND-CRYP-03",
+      "section": "Cryptography",
+      "title": "Static IVs and Insecure Randomness",
+      "category": "M10:2024 – Insufficient Cryptography",
+      "objective": "Verifies that IVs/nonces are unique and random and that security values are generated with SecureRandom.",
+      "applies_when": "",
+      "preconditions": "Decompiled APK; rooted device or emulator with Frida server.",
+      "steps": "1. In jadx, search for IvParameterSpec, GCMParameterSpec and check whether the IV is a constant, derived from the key or reused.\n2. Search for java.util.Random, Math.random and SecureRandom.setSeed used for tokens, keys, nonces or OTPs.\n3. Hook javax.crypto.Cipher.init with Frida and encrypt the same value twice; identical ciphertext indicates a static IV.",
+      "pass_criteria": "IVs are random per operation and all security-relevant random values use an unseeded SecureRandom.",
+      "fail_criteria": "Static/reused IVs or predictable random generators are used for security values.",
+      "evidence": "Code excerpt and Frida output showing the repeated IV or predictable generator.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "jadx",
+        "Frida"
+      ],
+      "commands": [
+        "grep -rnE 'IvParameterSpec|java.util.Random|setSeed' out/",
+        "frida -U -f <pkg> -l cipher_init_hook.js"
+      ],
+      "references": [
+        "OWASP MASVS-CRYPTO-1 - https://mas.owasp.org/MASVS/06-MASVS-CRYPTO/",
+        "CWE-329 - https://cwe.mitre.org/data/definitions/329.html",
+        "CWE-330 - https://cwe.mitre.org/data/definitions/330.html"
+      ],
+      "templates": [
+        "Insecure Cryptographic Implementation"
+      ]
+    },
+    {
+      "id": "AND-CRYP-04",
+      "section": "Cryptography",
+      "title": "Key Storage in the Android Keystore",
+      "category": "M10:2024 – Insufficient Cryptography",
+      "objective": "Verifies that cryptographic keys are generated and kept in the hardware-backed Android Keystore rather than in code, preferences or files.",
+      "applies_when": "",
+      "preconditions": "Rooted device or emulator with adb access; target APK installed and pulled with adb.",
+      "steps": "1. In jadx, search for KeyGenParameterSpec, KeyStore.getInstance(\"AndroidKeyStore\") and SecretKeySpec built from byte arrays or strings.\n2. Check key properties: setUserAuthenticationRequired, setIsStrongBoxBacked, purposes and block modes.\n3. List Keystore entries at runtime: objection -g <pkg> explore -s 'android keystore list'.\n4. Look for raw key material in shared_prefs/files (Base64 strings of 16/32 bytes).",
+      "pass_criteria": "Keys are generated in AndroidKeyStore with restrictive purposes and never exported or stored in app files.",
+      "fail_criteria": "Keys are hard-coded, derived from static values or stored in app storage outside the Keystore.",
+      "evidence": "Code excerpts showing key generation/storage and objection Keystore listing.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "jadx",
+        "objection",
+        "adb"
+      ],
+      "commands": [
+        "objection -g <pkg> explore -s 'android keystore list'",
+        "grep -rn 'SecretKeySpec' out/"
+      ],
+      "references": [
+        "OWASP MASVS-CRYPTO-2 - https://mas.owasp.org/MASVS/06-MASVS-CRYPTO/",
+        "CWE-321 - https://cwe.mitre.org/data/definitions/321.html"
+      ],
+      "templates": [
+        "Insecure Cryptographic Implementation"
+      ]
+    },
+    {
+      "id": "AND-AUTH-01",
+      "section": "Authentication",
+      "title": "Biometric Authentication Bypass",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "objective": "Verifies that biometric login is bound to a Keystore CryptoObject so the prompt cannot be bypassed by forcing the success callback.",
+      "applies_when": "The app offers biometric login or approval.",
+      "preconditions": "Rooted device or emulator with Frida server and an enrolled biometric.",
+      "steps": "1. In jadx, find BiometricPrompt.authenticate / FingerprintManager.authenticate and check whether a CryptoObject is passed and used in onAuthenticationSucceeded.\n2. Check the key uses setUserAuthenticationRequired(true) and setInvalidatedByBiometricEnrollment(true).\n3. Attempt bypass: objection -g <pkg> explore -s 'android hooking watch class androidx.biometric.BiometricPrompt' or run the fingerprint-bypass Frida script and trigger the prompt.\n4. Confirm whether the app unlocks without a valid biometric and whether the backend accepts the session.",
+      "pass_criteria": "Biometric unlock requires a CryptoObject-backed key operation, and the bypass scripts fail.",
+      "fail_criteria": "The app unlocks when the success callback is forced or the CryptoObject is null.",
+      "evidence": "Code excerpt of the authenticate call, Frida script output and a screen recording of the bypass.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "jadx",
+        "Frida",
+        "objection"
+      ],
+      "commands": [
+        "frida -U -f <pkg> -l fingerprint-bypass.js",
+        "objection -g <pkg> explore"
+      ],
+      "references": [
+        "OWASP MASVS-AUTH-2 - https://mas.owasp.org/MASVS/07-MASVS-AUTH/",
+        "CWE-287 - https://cwe.mitre.org/data/definitions/287.html"
+      ],
+      "templates": [
+        "Biometric Authentication Bypass"
+      ]
+    },
+    {
+      "id": "AND-AUTH-02",
+      "section": "Authentication",
+      "title": "Client-Side Only Authentication Checks",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "objective": "Verifies that PIN, password and authorisation decisions are enforced by the backend and not solely by app logic.",
+      "applies_when": "",
+      "preconditions": "Rooted device or emulator with Frida server; Burp proxy configured.",
+      "steps": "1. In jadx, look for local PIN comparison, isLoggedIn/isAuthenticated flags and role checks that gate screens.\n2. Hook the check with Frida (e.g. force a verifyPin method to return true) and observe whether protected screens and API calls work.\n3. Replay protected API requests from Burp without the session token or with a token from a lower-privileged user.",
+      "pass_criteria": "Protected functions require server-validated credentials; local bypasses yield no data or actions.",
+      "fail_criteria": "Bypassing a local check grants access to protected functions or data.",
+      "evidence": "Hooked method, Frida output and the successful API response obtained after the bypass.",
+      "safety": "active",
+      "ai": {
+        "mode": "active",
+        "how": "From Burp history, pick authenticated GET endpoints and resend them (with approval) without the Authorization header/cookie and with a modified token; report any endpoint that still returns user data."
+      },
+      "tools": [
+        "jadx",
+        "Frida",
+        "Burp Suite"
+      ],
+      "commands": [
+        "frida -U -f <pkg> -l force_return_true.js"
+      ],
+      "references": [
+        "OWASP MASVS-AUTH-1 - https://mas.owasp.org/MASVS/07-MASVS-AUTH/",
+        "CWE-602 - https://cwe.mitre.org/data/definitions/602.html"
+      ],
+      "templates": [
+        "Client-Side Enforcement of Authentication Controls"
+      ]
+    },
+    {
+      "id": "AND-AUTH-03",
+      "section": "Authentication",
+      "title": "Session Token Invalidation",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "objective": "Verifies that access and refresh tokens are invalidated server-side on logout, password change and inactivity timeout.",
+      "applies_when": "",
+      "preconditions": "Burp proxy with the app's traffic intercepted (pinning bypassed if needed).",
+      "steps": "1. Capture an authenticated request and the refresh-token request in Burp.\n2. Log out in the app, then replay both requests from Repeater.\n3. Leave the app idle beyond the stated timeout and replay again.\n4. Decode JWTs to check exp/iat values for excessive lifetimes.",
+      "pass_criteria": "Replayed tokens are rejected after logout and after the inactivity timeout.",
+      "fail_criteria": "Tokens remain valid after logout, credential change or timeout, or have excessive lifetimes.",
+      "evidence": "Repeater requests and responses before and after logout with timestamps.",
+      "safety": "active",
+      "ai": {
+        "mode": "active",
+        "how": "Find the logout request and an authenticated request in Burp history; after the tester confirms logout, resend the earlier authenticated request and the refresh request (with approval) and report whether they still succeed. Decode JWT exp claims from history."
+      },
+      "tools": [
+        "Burp Suite",
+        "jwt_tool"
+      ],
+      "commands": [
+        "python3 jwt_tool.py <token>"
+      ],
+      "references": [
+        "OWASP MASVS-AUTH-1 - https://mas.owasp.org/MASVS/07-MASVS-AUTH/",
+        "CWE-613 - https://cwe.mitre.org/data/definitions/613.html"
+      ],
+      "templates": [
+        "Insecure Session Handling in Mobile Application"
+      ]
+    },
+    {
+      "id": "AND-AUTH-04",
+      "section": "Authentication",
+      "title": "Server-Side Verification of Device Integrity",
+      "category": "M3:2024 – Insecure Authentication/Authorization",
+      "objective": "Verifies that root/integrity decisions are verified by the backend (e.g. Play Integrity verdict) rather than trusted as a client-supplied flag.",
+      "applies_when": "The app performs root or integrity checks.",
+      "preconditions": "Burp proxy with the app's traffic intercepted.",
+      "steps": "1. Identify integrity-related fields in requests (e.g. isRooted, deviceSafe, integrityToken headers) in Burp.\n2. Modify the flag or remove/replay the integrity token and observe the server response.\n3. In jadx, check whether the Play Integrity/SafetyNet result is evaluated locally or sent to the backend for verification.",
+      "pass_criteria": "The backend validates a fresh, signed integrity token and rejects tampered, missing or replayed tokens.",
+      "fail_criteria": "The server trusts a client flag, or accepts missing/replayed/modified integrity tokens.",
+      "evidence": "Original and modified requests with responses, and the relevant code excerpt.",
+      "safety": "active",
+      "ai": {
+        "mode": "active",
+        "how": "Search Burp history for integrity tokens or root/device flags in headers or bodies. With approval, resend the request with the flag flipped, the token removed and an older token replayed; report if the server accepts any variant."
+      },
+      "tools": [
+        "Burp Suite",
+        "jadx"
+      ],
+      "commands": [
+        "grep -rnE 'IntegrityManager|SafetyNet|isRooted' out/"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-1 - https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "CWE-602 - https://cwe.mitre.org/data/definitions/602.html"
+      ],
+      "templates": [
+        "Client-Side Enforcement of Authentication Controls"
+      ]
+    },
+    {
+      "id": "AND-NETW-01",
+      "section": "Network",
+      "title": "Cleartext Traffic Allowed",
+      "category": "M5:2024 – Insecure Communication",
+      "objective": "Verifies that the app does not permit or use unencrypted HTTP connections.",
+      "applies_when": "",
+      "preconditions": "APK decompiled; Burp proxy configured on the device.",
+      "steps": "1. Check AndroidManifest.xml for android:usesCleartextTraffic and res/xml/network_security_config.xml for cleartextTrafficPermitted=\"true\" (base or domain-config).\n2. Review Burp history and a Wireshark/tcpdump capture for any http:// requests or non-TLS sockets while using all features.\n3. In jadx, grep for hard-coded 'http://' URLs and plain Socket usage.",
+      "pass_criteria": "Cleartext is disabled and no unencrypted traffic is observed.",
+      "fail_criteria": "Cleartext is permitted for production hosts or sensitive data is sent over HTTP.",
+      "evidence": "Manifest/NSC excerpt and captured cleartext request.",
+      "safety": "active",
+      "ai": {
+        "mode": "active",
+        "how": "Search Burp history for http:// requests to app hosts and report them. With approval, send the API host's https request over http:// and report whether it is served without a redirect to HTTPS."
+      },
+      "tools": [
+        "apktool",
+        "Burp Suite",
+        "Wireshark",
+        "jadx"
+      ],
+      "commands": [
+        "grep -rn 'cleartextTrafficPermitted\\|usesCleartextTraffic' app_src/",
+        "grep -rn 'http://' out/"
+      ],
+      "references": [
+        "OWASP MASVS-NETWORK-1 - https://mas.owasp.org/MASVS/08-MASVS-NETWORK/",
+        "CWE-319 - https://cwe.mitre.org/data/definitions/319.html"
+      ],
+      "templates": [
+        "Cleartext Network Traffic"
+      ]
+    },
+    {
+      "id": "AND-NETW-02",
+      "section": "Network",
+      "title": "Certificate Pinning Absent or Bypassable",
+      "category": "M5:2024 – Insecure Communication",
+      "objective": "Verifies that the app pins its backend certificates and that pinning resists common generic bypasses.",
+      "applies_when": "",
+      "preconditions": "Rooted device or emulator with Burp CA in the system store and Frida server running.",
+      "steps": "1. Install the Burp CA as a system CA (rooted device) and check whether app traffic is visible in Burp; visible traffic means no pinning.\n2. If blocked, check network_security_config.xml <pin-set> and jadx for CertificatePinner / custom TrustManager.\n3. Attempt generic bypasses: objection -g <pkg> explore -s 'android sslpinning disable' and frida-multiple-unpinning scripts.\n4. Record whether the bypass required app-specific work.",
+      "pass_criteria": "Traffic is not interceptable with a system CA and generic bypass scripts fail.",
+      "fail_criteria": "No pinning is implemented, or a generic bypass script disables it.",
+      "evidence": "Burp history showing intercepted traffic and the bypass command output.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "Burp Suite",
+        "objection",
+        "Frida",
+        "jadx"
+      ],
+      "commands": [
+        "objection -g <pkg> explore -s 'android sslpinning disable'",
+        "frida -U -f <pkg> -l frida-multiple-unpinning.js"
+      ],
+      "references": [
+        "OWASP MASVS-NETWORK-2 - https://mas.owasp.org/MASVS/08-MASVS-NETWORK/",
+        "OWASP MASTG-TEST-0022 - https://mas.owasp.org/MASTG/tests/android/MASVS-NETWORK/MASTG-TEST-0022/",
+        "CWE-295 - https://cwe.mitre.org/data/definitions/295.html"
+      ],
+      "templates": [
+        "Missing Certificate Pinning"
+      ]
+    },
+    {
+      "id": "AND-NETW-03",
+      "section": "Network",
+      "title": "User-Installed CA Certificates Trusted",
+      "category": "M5:2024 – Insecure Communication",
+      "objective": "Verifies that release builds do not trust user-installed CAs, which allows interception after a user is tricked into installing a certificate.",
+      "applies_when": "",
+      "preconditions": "Non-rooted device with the Burp CA installed as a user certificate.",
+      "steps": "1. Check network_security_config.xml for <certificates src=\"user\"/> in base-config or debug-overrides misused, and targetSdkVersion < 24 (which trusts user CAs by default).\n2. On a non-rooted device, install the Burp CA as a user certificate only.\n3. Use the app and check whether HTTPS traffic appears in Burp.",
+      "pass_criteria": "User CAs are not trusted; traffic fails with the user-installed CA.",
+      "fail_criteria": "Traffic is interceptable using a user-installed CA.",
+      "evidence": "NSC excerpt, targetSdkVersion and Burp history showing intercepted traffic.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "apktool",
+        "Burp Suite",
+        "adb"
+      ],
+      "commands": [
+        "grep -rn 'src=\"user\"' app_src/res/xml/",
+        "aapt dump badging app.apk | grep targetSdkVersion"
+      ],
+      "references": [
+        "OWASP MASVS-NETWORK-1 - https://mas.owasp.org/MASVS/08-MASVS-NETWORK/",
+        "CWE-295 - https://cwe.mitre.org/data/definitions/295.html"
+      ],
+      "templates": [
+        "Improper TLS Certificate Validation in Mobile Application"
+      ]
+    },
+    {
+      "id": "AND-NETW-04",
+      "section": "Network",
+      "title": "Custom TrustManager or HostnameVerifier Accepting All",
+      "category": "M5:2024 – Insecure Communication",
+      "objective": "Verifies that the app does not disable certificate or hostname validation in custom TLS code.",
+      "applies_when": "",
+      "preconditions": "Decompiled APK; device proxying through Burp with its CA NOT installed.",
+      "steps": "1. In jadx, search for X509TrustManager implementations with empty checkServerTrusted, HostnameVerifier returning true, ALLOW_ALL_HOSTNAME_VERIFIER and SSLSocketFactory overrides.\n2. Use a Burp listener with an invalid/self-signed certificate (or Burp CA not installed) and check whether connections succeed.\n3. Test with a valid certificate for a different hostname (invisible proxy with another domain's cert).",
+      "pass_criteria": "Invalid, self-signed and wrong-hostname certificates are rejected.",
+      "fail_criteria": "The app connects despite invalid certificates or hostname mismatches.",
+      "evidence": "Code excerpt of the permissive validator and Burp history showing interception without a trusted CA.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "jadx",
+        "Burp Suite"
+      ],
+      "commands": [
+        "grep -rnE 'checkServerTrusted|HostnameVerifier|ALLOW_ALL' out/"
+      ],
+      "references": [
+        "OWASP MASVS-NETWORK-1 - https://mas.owasp.org/MASVS/08-MASVS-NETWORK/",
+        "CWE-295 - https://cwe.mitre.org/data/definitions/295.html"
+      ],
+      "templates": [
+        "Improper TLS Certificate Validation in Mobile Application"
+      ]
+    },
+    {
+      "id": "AND-NETW-05",
+      "section": "Network",
+      "title": "WebView Ignores TLS Errors",
+      "category": "M5:2024 – Insecure Communication",
+      "objective": "Verifies that WebViews do not proceed when a TLS certificate error occurs.",
+      "applies_when": "The app uses WebViews.",
+      "preconditions": "Decompiled APK; device proxying through Burp without its CA installed.",
+      "steps": "1. In jadx, search for onReceivedSslError and check whether handler.proceed() is called.\n2. Remove the Burp CA from the device and open WebView-based screens through the proxy.\n3. Observe whether the WebView content loads despite the untrusted certificate.",
+      "pass_criteria": "onReceivedSslError cancels the load and content does not render with an untrusted certificate.",
+      "fail_criteria": "The WebView calls proceed() and loads content over an intercepted connection.",
+      "evidence": "Code excerpt and screenshot of the loaded page with matching Burp history.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "jadx",
+        "Burp Suite"
+      ],
+      "commands": [
+        "grep -rn -A5 'onReceivedSslError' out/"
+      ],
+      "references": [
+        "OWASP MASVS-NETWORK-1 - https://mas.owasp.org/MASVS/08-MASVS-NETWORK/",
+        "CWE-295 - https://cwe.mitre.org/data/definitions/295.html"
+      ],
+      "templates": [
+        "Improper TLS Certificate Validation in Mobile Application"
+      ]
+    },
+    {
+      "id": "AND-PLAT-01",
+      "section": "Platform Interaction",
+      "title": "Exported Activities",
+      "category": "M8:2024 – Security Misconfiguration",
+      "objective": "Verifies that exported activities cannot be launched by other apps to bypass authentication or reach internal screens.",
+      "applies_when": "",
+      "preconditions": "Device with drozer agent installed and the app present.",
+      "steps": "1. List exported activities: drozer 'run app.activity.info -a <pkg>' or review the manifest for exported=\"true\" or intent-filters without exported=\"false\".\n2. Launch each from a fresh, logged-out state: adb shell am start -n <pkg>/<activity> (add --es extras seen in code).\n3. Observe whether post-login screens, settings or sensitive data are reachable.",
+      "pass_criteria": "Only the launcher and intended entry points are exported and they enforce authentication.",
+      "fail_criteria": "An exported activity exposes authenticated screens or functions without login.",
+      "evidence": "drozer/manifest output, the am start command and a screenshot of the reached screen.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "drozer",
+        "adb",
+        "apktool"
+      ],
+      "commands": [
+        "drozer console connect -c 'run app.activity.info -a <pkg>'",
+        "adb shell am start -n <pkg>/<activity>"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-1 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-926 - https://cwe.mitre.org/data/definitions/926.html"
+      ],
+      "templates": [
+        "Exported Android Components Without Protection"
+      ]
+    },
+    {
+      "id": "AND-PLAT-02",
+      "section": "Platform Interaction",
+      "title": "Exported Services and Broadcast Receivers",
+      "category": "M8:2024 – Security Misconfiguration",
+      "objective": "Verifies that exported services and receivers are protected and validate input from other apps.",
+      "applies_when": "",
+      "preconditions": "Device with drozer agent installed and the app present.",
+      "steps": "1. Enumerate: drozer 'run app.service.info -a <pkg>' and 'run app.broadcast.info -a <pkg>'.\n2. Review each onStartCommand/onBind/onReceive in jadx for the actions and extras handled.\n3. Send crafted intents: adb shell am startservice -n <pkg>/<svc> --es key value; adb shell am broadcast -a <action> -n <pkg>/<rcv> --es key value.\n4. Observe side effects (logouts, data changes, crashes, sensitive output).",
+      "pass_criteria": "Components are not exported or are protected by signature permissions and validate all extras.",
+      "fail_criteria": "Unprotected components perform sensitive actions or leak data when invoked by another app.",
+      "evidence": "Enumeration output, the crafted command and the resulting behaviour/logcat.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "drozer",
+        "adb",
+        "jadx"
+      ],
+      "commands": [
+        "drozer console connect -c 'run app.broadcast.info -a <pkg>'",
+        "adb shell am broadcast -a <action> -n <pkg>/<receiver> --es key value"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-1 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-926 - https://cwe.mitre.org/data/definitions/926.html"
+      ],
+      "templates": [
+        "Exported Android Components Without Protection"
+      ]
+    },
+    {
+      "id": "AND-PLAT-03",
+      "section": "Platform Interaction",
+      "title": "Content Provider SQL Injection and Data Leakage",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that content providers are not exported without protection and are not vulnerable to SQL injection.",
+      "applies_when": "",
+      "preconditions": "Device with drozer agent installed and the app present.",
+      "steps": "1. Enumerate providers and URIs: drozer 'run app.provider.info -a <pkg>' and 'run scanner.provider.finduris -a <pkg>'.\n2. Query accessible URIs: 'run app.provider.query content://<authority>/<path>'.\n3. Test injection: 'run scanner.provider.injection -a <pkg>' and manual --projection \"* FROM sqlite_master--\" / --selection \"1=1)--\".\n4. Check grantUriPermissions and readPermission/writePermission levels.",
+      "pass_criteria": "Providers are not exported or require signature permissions and use parameterised queries.",
+      "fail_criteria": "Provider data is readable by other apps or SQL injection is possible.",
+      "evidence": "drozer commands and output showing leaked rows or injected query results.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "drozer",
+        "adb"
+      ],
+      "commands": [
+        "drozer console connect -c 'run scanner.provider.injection -a <pkg>'",
+        "adb shell content query --uri content://<authority>/<path>"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-1 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-89 - https://cwe.mitre.org/data/definitions/89.html"
+      ],
+      "templates": [
+        "Content Provider Injection / Path Traversal"
+      ]
+    },
+    {
+      "id": "AND-PLAT-04",
+      "section": "Platform Interaction",
+      "title": "Content Provider Path Traversal",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that FileProvider or custom openFile implementations do not allow reading arbitrary files from the app sandbox.",
+      "applies_when": "",
+      "preconditions": "Device with drozer agent installed and the app present.",
+      "steps": "1. Review res/xml file_paths for broad entries (root-path, path=\".\") and custom ContentProvider.openFile implementations in jadx.\n2. Run drozer 'run scanner.provider.traversal -a <pkg>'.\n3. Attempt reads such as content://<authority>/../../shared_prefs/<file>.xml with 'run app.provider.read'.",
+      "pass_criteria": "File access is limited to intended directories and traversal attempts fail.",
+      "fail_criteria": "Arbitrary internal files (preferences, databases) can be read through the provider.",
+      "evidence": "drozer command and the content of the retrieved internal file (redacted).",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "drozer",
+        "jadx",
+        "apktool"
+      ],
+      "commands": [
+        "drozer console connect -c 'run scanner.provider.traversal -a <pkg>'",
+        "drozer console connect -c 'run app.provider.read content://<authority>/../../shared_prefs/<file>.xml'"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-1 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-22 - https://cwe.mitre.org/data/definitions/22.html"
+      ],
+      "templates": [
+        "Content Provider Injection / Path Traversal"
+      ]
+    },
+    {
+      "id": "AND-PLAT-05",
+      "section": "Platform Interaction",
+      "title": "Deep Link Validation and Hijacking",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that deep links and App Links validate parameters, cannot trigger sensitive actions silently and cannot be hijacked by other apps.",
+      "applies_when": "The app registers deep links or App Links.",
+      "preconditions": "Device with the app installed and adb access.",
+      "steps": "1. List schemes and hosts from intent-filters with VIEW/BROWSABLE in the manifest; check android:autoVerify and /.well-known/assetlinks.json.\n2. Trace deep link handling in jadx (getIntent().getData()) to see which parameters reach WebViews, navigation or transactions.\n3. Fire crafted links: adb shell am start -W -a android.intent.action.VIEW -d '<scheme>://<host>/<path>?param=<payload>'.\n4. Test open redirects, loading attacker URLs, pre-filled transfers and token leakage via custom schemes.",
+      "pass_criteria": "Links are verified, parameters are validated and sensitive actions require user confirmation.",
+      "fail_criteria": "Crafted links trigger sensitive actions, load untrusted content or can be claimed by another app.",
+      "evidence": "Manifest intent-filter, the crafted am start command and the resulting screen.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "adb",
+        "jadx",
+        "apktool"
+      ],
+      "commands": [
+        "adb shell am start -W -a android.intent.action.VIEW -d '<scheme>://<host>/<path>?url=https://example.org'",
+        "adb shell pm get-app-links <pkg>"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-1 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "OWASP MASTG-TEST-0028 - https://mas.owasp.org/MASTG/tests/android/MASVS-PLATFORM/MASTG-TEST-0028/",
+        "CWE-939 - https://cwe.mitre.org/data/definitions/939.html"
+      ],
+      "templates": [
+        "Insecure Deep Link Handling"
+      ]
+    },
+    {
+      "id": "AND-PLAT-06",
+      "section": "Platform Interaction",
+      "title": "Implicit Intents and Broadcasts Carrying Sensitive Data",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that sensitive data is not sent via implicit intents or unprotected broadcasts that other apps can intercept.",
+      "applies_when": "",
+      "preconditions": "Device with drozer agent installed and the app present.",
+      "steps": "1. In jadx, search for sendBroadcast, sendOrderedBroadcast, startActivity and startActivityForResult with intents lacking setPackage/setComponent.\n2. Install a test app (or drozer module) registering matching intent-filters and trigger the relevant features.\n3. Check what extras are received (tokens, account data, file URIs with grant flags).",
+      "pass_criteria": "Sensitive intents are explicit or protected by signature permissions.",
+      "fail_criteria": "Another app can receive sensitive data or results through an implicit intent.",
+      "evidence": "Code excerpt and receiver output showing intercepted data.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "jadx",
+        "drozer",
+        "adb"
+      ],
+      "commands": [
+        "grep -rnE 'sendBroadcast|sendOrderedBroadcast' out/",
+        "drozer console connect -c 'run app.broadcast.sniff --action <action>'"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-1 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-927 - https://cwe.mitre.org/data/definitions/927.html"
+      ],
+      "templates": [
+        "Insecure Android Intent Handling"
+      ]
+    },
+    {
+      "id": "AND-PLAT-07",
+      "section": "Platform Interaction",
+      "title": "Mutable Pending Intents",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that PendingIntents are immutable and use explicit base intents so they cannot be hijacked.",
+      "applies_when": "",
+      "preconditions": "Decompiled APK.",
+      "steps": "1. In jadx, search for PendingIntent.getActivity/getService/getBroadcast and review flags and the base intent.\n2. Flag FLAG_MUTABLE (or missing FLAG_IMMUTABLE on targetSdk < 31) combined with an implicit or empty base intent.\n3. Check where the PendingIntent is handed out (notifications, widgets, other apps) to assess reachability.",
+      "pass_criteria": "PendingIntents use FLAG_IMMUTABLE and explicit base intents.",
+      "fail_criteria": "A mutable PendingIntent with an implicit base intent is exposed to other apps.",
+      "evidence": "Code excerpt showing the PendingIntent creation and where it is exposed.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "jadx"
+      ],
+      "commands": [
+        "grep -rn 'PendingIntent.get' out/"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-1 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-927 - https://cwe.mitre.org/data/definitions/927.html"
+      ],
+      "templates": [
+        "Insecure Android Intent Handling"
+      ]
+    },
+    {
+      "id": "AND-PLAT-08",
+      "section": "Platform Interaction",
+      "title": "WebView JavaScript Interfaces and File Access",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that WebViews do not expose native methods or local files to untrusted content.",
+      "applies_when": "The app uses WebViews.",
+      "preconditions": "Decompiled APK; Burp proxy intercepting WebView traffic.",
+      "steps": "1. In jadx, search for addJavascriptInterface, setJavaScriptEnabled, setAllowFileAccess, setAllowFileAccessFromFileURLs, setAllowUniversalAccessFromFileURLs and setWebContentsDebuggingEnabled.\n2. List @JavascriptInterface methods and assess what they expose (tokens, native actions).\n3. If untrusted content can load, call the bridge from the page (e.g. via Burp match/replace injecting <script>Bridge.method()</script>).\n4. Check chrome://inspect for WebView debugging enabled in release.",
+      "pass_criteria": "Bridges are only exposed to trusted origins, file access is disabled and debugging is off.",
+      "fail_criteria": "Untrusted content can call native bridges or read local files, or WebView debugging is enabled.",
+      "evidence": "Code excerpts, injected payload and the resulting bridge call output.",
+      "safety": "active",
+      "ai": {
+        "mode": "active",
+        "how": "Identify HTML/JS responses loaded by WebViews in Burp history and look for references to JavaScript bridge objects (e.g. window.Android, window.<name>.postMessage). Report the bridge names and calls for the tester to assess."
+      },
+      "tools": [
+        "jadx",
+        "Burp Suite",
+        "Chrome DevTools"
+      ],
+      "commands": [
+        "grep -rnE 'addJavascriptInterface|setAllowFileAccess|setAllowUniversalAccessFromFileURLs' out/"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-2 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-749 - https://cwe.mitre.org/data/definitions/749.html"
+      ],
+      "templates": [
+        "Insecure WebView Configuration"
+      ]
+    },
+    {
+      "id": "AND-PLAT-09",
+      "section": "Platform Interaction",
+      "title": "WebView Loading URLs from Intents",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that WebViews do not load attacker-controlled URLs passed through intents or deep links.",
+      "applies_when": "The app uses WebViews.",
+      "preconditions": "Device with the app installed and Burp proxy configured.",
+      "steps": "1. Trace intent extras/URI parameters flowing into WebView.loadUrl in jadx.\n2. Launch the activity with a controlled URL: adb shell am start -n <pkg>/<activity> --es url 'https://example.org' (or via the deep link).\n3. Test javascript: and file:///data/data/<pkg>/ URLs and check whether auth headers or cookies are sent to the external host.",
+      "pass_criteria": "Only allow-listed HTTPS origins load; other URLs are rejected.",
+      "fail_criteria": "Arbitrary or file:// URLs load in the WebView, or credentials are sent to them.",
+      "evidence": "am start command, screenshot of the loaded page and Burp request showing leaked headers.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "adb",
+        "jadx",
+        "Burp Suite"
+      ],
+      "commands": [
+        "adb shell am start -n <pkg>/<activity> --es url 'https://example.org'"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-2 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-601 - https://cwe.mitre.org/data/definitions/601.html"
+      ],
+      "templates": [
+        "Insecure WebView Configuration"
+      ]
+    },
+    {
+      "id": "AND-PLAT-10",
+      "section": "Platform Interaction",
+      "title": "Tapjacking and Overlay Protection",
+      "category": "M4:2024 – Insufficient Input/Output Validation",
+      "objective": "Verifies that sensitive screens reject touches when obscured by another app's overlay.",
+      "applies_when": "",
+      "preconditions": "Test device with an overlay test app installed and SYSTEM_ALERT_WINDOW granted.",
+      "steps": "1. In jadx/layouts, search for filterTouchesWhenObscured, FLAG_WINDOW_IS_OBSCURED/PARTIALLY_OBSCURED handling and setHideOverlayWindows.\n2. Install a tapjacking test app (or drozer tapjacking module) and draw an overlay over login, transfer confirmation and permission screens.\n3. Check whether taps pass through to the app.",
+      "pass_criteria": "Sensitive screens ignore obscured touches or hide overlays.",
+      "fail_criteria": "Touches reach sensitive controls while an overlay covers them.",
+      "evidence": "Screen recording of the overlay and the triggered action.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "jadx",
+        "adb",
+        "Tapjacking test app"
+      ],
+      "commands": [
+        "grep -rn 'filterTouchesWhenObscured' app_src/res/ out/"
+      ],
+      "references": [
+        "OWASP MASVS-PLATFORM-3 - https://mas.owasp.org/MASVS/09-MASVS-PLATFORM/",
+        "CWE-1021 - https://cwe.mitre.org/data/definitions/1021.html"
+      ],
+      "templates": [
+        "Missing Tapjacking Protection on Android"
+      ]
+    },
+    {
+      "id": "AND-CODE-01",
+      "section": "Code Quality",
+      "title": "Debuggable Flag Enabled",
+      "category": "M8:2024 – Security Misconfiguration",
+      "objective": "Verifies that the release build is not debuggable, which would allow debugger attachment and sandbox access without root.",
+      "applies_when": "",
+      "preconditions": "APK pulled with adb; non-rooted device for run-as test.",
+      "steps": "1. Check the manifest: aapt dump badging app.apk | grep -i debuggable or apktool output for android:debuggable=\"true\".\n2. Confirm at runtime: adb shell run-as <pkg> ls /data/data/<pkg> (succeeds only if debuggable).\n3. If debuggable, attach jdb via adb jdwp/forward to demonstrate impact.",
+      "pass_criteria": "android:debuggable is absent or false and run-as fails.",
+      "fail_criteria": "The production build is debuggable.",
+      "evidence": "Manifest excerpt and run-as output listing private files.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "aapt",
+        "apktool",
+        "adb"
+      ],
+      "commands": [
+        "aapt dump xmltree app.apk AndroidManifest.xml | grep -i debuggable",
+        "adb shell run-as <pkg> ls -R /data/data/<pkg>"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-4 - https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "OWASP MASTG-TEST-0039 - https://mas.owasp.org/MASTG/tests/android/MASVS-RESILIENCE/MASTG-TEST-0039/",
+        "CWE-489 - https://cwe.mitre.org/data/definitions/489.html"
+      ],
+      "templates": [
+        "Android Application Debuggable"
+      ]
+    },
+    {
+      "id": "AND-CODE-02",
+      "section": "Code Quality",
+      "title": "Outdated Third-Party Libraries and SDKs",
+      "category": "M2:2024 – Inadequate Supply Chain Security",
+      "objective": "Verifies that bundled libraries and SDKs (networking, WebView, analytics, payment) have no known exploitable vulnerabilities.",
+      "applies_when": "",
+      "preconditions": "APK pulled with adb.",
+      "steps": "1. Identify libraries and versions from jadx packages, META-INF/*.version files, and MobSF's library report.\n2. Identify native libraries (lib/*/*.so) and their versions with strings.\n3. Check versions against CVE databases (OSV, NVD, Snyk) or run dependency-check if the build files are available.\n4. Assess whether vulnerable code paths are reachable in the app.",
+      "pass_criteria": "No libraries with relevant known vulnerabilities are present.",
+      "fail_criteria": "Libraries with known, applicable vulnerabilities are bundled.",
+      "evidence": "Library name, version, CVE IDs and where the library was found in the APK.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Cannot inspect the APK. From Burp history, note SDK and library versions disclosed in User-Agent strings, SDK init/config calls and analytics requests for the tester to check against CVE databases."
+      },
+      "tools": [
+        "jadx",
+        "MobSF",
+        "OWASP Dependency-Check",
+        "OSV-Scanner"
+      ],
+      "commands": [
+        "unzip -l app.apk 'META-INF/*.version'",
+        "strings lib/arm64-v8a/<lib>.so | grep -iE 'version|[0-9]+\\.[0-9]+\\.[0-9]+'"
+      ],
+      "references": [
+        "OWASP MASVS-CODE-3 - https://mas.owasp.org/MASVS/10-MASVS-CODE/",
+        "CWE-1104 - https://cwe.mitre.org/data/definitions/1104.html"
+      ],
+      "templates": [
+        "Outdated Software with Known Vulnerabilities"
+      ]
+    },
+    {
+      "id": "AND-CODE-03",
+      "section": "Code Quality",
+      "title": "Minimum SDK Version",
+      "category": "M8:2024 – Security Misconfiguration",
+      "objective": "Verifies that minSdkVersion does not allow installation on Android versions without security support.",
+      "applies_when": "",
+      "preconditions": "APK pulled with adb.",
+      "steps": "1. Read minSdkVersion and targetSdkVersion: aapt dump badging app.apk | grep -E 'sdkVersion|targetSdkVersion'.\n2. Compare against currently supported Android releases and the bank's mobile policy.\n3. Check whether the app warns or restricts functionality on old OS versions.",
+      "pass_criteria": "minSdkVersion corresponds to a supported Android release or compensating controls exist.",
+      "fail_criteria": "The app installs and runs fully on unsupported Android versions.",
+      "evidence": "aapt output showing SDK versions.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "aapt",
+        "apktool"
+      ],
+      "commands": [
+        "aapt dump badging app.apk | grep -E 'sdkVersion|targetSdkVersion'"
+      ],
+      "references": [
+        "OWASP MASVS-CODE-1 - https://mas.owasp.org/MASVS/10-MASVS-CODE/",
+        "CWE-1104 - https://cwe.mitre.org/data/definitions/1104.html"
+      ],
+      "templates": [
+        "Outdated Minimum Android SDK Version"
+      ]
+    },
+    {
+      "id": "AND-CODE-04",
+      "section": "Code Quality",
+      "title": "Native Library Hardening",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that bundled native libraries are compiled with exploit mitigations and avoid unsafe functions.",
+      "applies_when": "The APK contains native libraries (lib/ directory).",
+      "preconditions": "APK pulled with adb.",
+      "steps": "1. Extract lib/<abi>/*.so from the APK.\n2. Run checksec --file=<lib>.so to check PIE, stack canary, RELRO and NX.\n3. List imported unsafe functions: readelf -Ws <lib>.so | grep -E 'strcpy|sprintf|gets|strcat'.\n4. Review JNI entry points (Java_*) that take attacker-influenced input.",
+      "pass_criteria": "All native libraries have canaries, full RELRO, NX and PIE and avoid unsafe functions.",
+      "fail_criteria": "Libraries lack mitigations or use unsafe functions on untrusted input.",
+      "evidence": "checksec output and the list of unsafe imports per library.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "checksec",
+        "readelf",
+        "Ghidra"
+      ],
+      "commands": [
+        "checksec --file=lib/arm64-v8a/<lib>.so",
+        "readelf -Ws lib/arm64-v8a/<lib>.so | grep -E 'strcpy|sprintf|strcat|gets'"
+      ],
+      "references": [
+        "OWASP MASVS-CODE-4 - https://mas.owasp.org/MASVS/10-MASVS-CODE/",
+        "CWE-119 - https://cwe.mitre.org/data/definitions/119.html"
+      ],
+      "templates": [
+        "Missing Binary Hardening in Android Native Libraries"
+      ]
+    },
+    {
+      "id": "AND-CODE-05",
+      "section": "Code Quality",
+      "title": "Debug Code, Test Endpoints and Verbose Errors",
+      "category": "M8:2024 – Security Misconfiguration",
+      "objective": "Verifies that release builds contain no debug menus, staging/test endpoints or verbose error output.",
+      "applies_when": "",
+      "preconditions": "Decompiled APK; Burp proxy configured.",
+      "steps": "1. In jadx, search BuildConfig and strings for 'staging', 'uat', 'dev', 'test', internal IPs and debug flags.\n2. Look for hidden debug activities or gestures and attempt to open them with am start.\n3. Trigger errors (malformed input, airplane mode) and check UI and API responses for stack traces.",
+      "pass_criteria": "No debug features, non-production URLs or verbose errors are present.",
+      "fail_criteria": "Debug menus, test endpoints, internal hosts or stack traces are exposed.",
+      "evidence": "Code/string excerpts and screenshots or responses showing the debug feature or error.",
+      "safety": "active",
+      "ai": {
+        "mode": "active",
+        "how": "Review Burp history for stack traces, internal hostnames and staging URLs in responses. With approval, resend API requests with malformed JSON or wrong types and report verbose error responses."
+      },
+      "tools": [
+        "jadx",
+        "adb",
+        "Burp Suite"
+      ],
+      "commands": [
+        "grep -rniE 'staging|uat|\\.internal|debug_menu|10\\.[0-9]+\\.[0-9]+\\.[0-9]+' out/"
+      ],
+      "references": [
+        "OWASP MASVS-CODE-4 - https://mas.owasp.org/MASVS/10-MASVS-CODE/",
+        "CWE-489 - https://cwe.mitre.org/data/definitions/489.html",
+        "CWE-209 - https://cwe.mitre.org/data/definitions/209.html"
+      ],
+      "templates": [
+        "Debug Code and Test Functionality in Production Build",
+        "Verbose Error Messages / Stack Traces"
+      ]
+    },
+    {
+      "id": "AND-RESL-01",
+      "section": "Resilience",
+      "title": "Root Detection",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that the app detects rooted devices and responds appropriately, and that the detection resists common bypasses.",
+      "applies_when": "",
+      "preconditions": "Rooted device with Magisk and Frida server.",
+      "steps": "1. Launch the app on a rooted device (Magisk) and note the behaviour (block, warn, restrict).\n2. Attempt generic bypasses: objection -g <pkg> explore -s 'android root disable', Magisk DenyList/Shamiko, Frida root-bypass scripts.\n3. Identify the checks in jadx (RootBeer, su paths, test-keys, Play Integrity) to judge depth.",
+      "pass_criteria": "Root is detected with a defined response, and generic bypasses do not defeat it.",
+      "fail_criteria": "No root detection exists or it is defeated by generic tools.",
+      "evidence": "Screenshots of app behaviour and bypass command output.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "objection",
+        "Frida",
+        "Magisk",
+        "jadx"
+      ],
+      "commands": [
+        "objection -g <pkg> explore -s 'android root disable'",
+        "frida -U -f <pkg> -l root_bypass.js"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-1 - https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "OWASP MASTG-TEST-0045 - https://mas.owasp.org/MASTG/tests/android/MASVS-RESILIENCE/MASTG-TEST-0045/"
+      ],
+      "templates": [
+        "Missing Root/Jailbreak Detection"
+      ]
+    },
+    {
+      "id": "AND-RESL-02",
+      "section": "Resilience",
+      "title": "Frida and Hooking Framework Detection",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that the app detects dynamic instrumentation (Frida, Xposed/LSPosed) and reacts.",
+      "applies_when": "",
+      "preconditions": "Rooted device or emulator with Frida server.",
+      "steps": "1. Spawn the app with Frida: frida -U -f <pkg> and attach to a running instance: frida -U <pkg>.\n2. Run frida-server on a non-default port and renamed binary to test detection robustness.\n3. Check for detection of LSPosed/Xposed modules and observe app behaviour.\n4. Review jadx/native code for checks on /proc/self/maps, port 27042 and frida strings.",
+      "pass_criteria": "Instrumentation is detected and the app restricts sensitive functionality.",
+      "fail_criteria": "The app runs normally while hooked by Frida or Xposed.",
+      "evidence": "Frida session output and app behaviour screenshots.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "Frida",
+        "objection",
+        "jadx"
+      ],
+      "commands": [
+        "frida -U -f <pkg> --no-pause",
+        "./frida-server -l 0.0.0.0:1337 &"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-4 - https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "CWE-693 - https://cwe.mitre.org/data/definitions/693.html"
+      ],
+      "templates": [
+        "Missing Anti-Tampering and Anti-Hooking Controls"
+      ]
+    },
+    {
+      "id": "AND-RESL-03",
+      "section": "Resilience",
+      "title": "Emulator Detection",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that the app detects execution on emulators where analysis is easier.",
+      "applies_when": "",
+      "preconditions": "Android Studio emulator or Genymotion image.",
+      "steps": "1. Install and run the app on an Android Studio emulator and Genymotion.\n2. Observe whether the app blocks or restricts functionality.\n3. If detected, attempt a bypass by hooking Build properties (Build.FINGERPRINT, Build.MODEL) with Frida.",
+      "pass_criteria": "Emulators are detected and the response is consistent with policy.",
+      "fail_criteria": "The app runs fully on emulators without detection.",
+      "evidence": "Screenshots from the emulator and any bypass script output.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "Android Emulator",
+        "Genymotion",
+        "Frida"
+      ],
+      "commands": [
+        "emulator -avd <avd> -writable-system",
+        "adb install app.apk"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-1 - https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "CWE-693 - https://cwe.mitre.org/data/definitions/693.html"
+      ],
+      "templates": [
+        "Missing Anti-Tampering and Anti-Hooking Controls"
+      ]
+    },
+    {
+      "id": "AND-RESL-04",
+      "section": "Resilience",
+      "title": "Code Obfuscation",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that code is obfuscated so that security logic and secrets are hard to locate.",
+      "applies_when": "",
+      "preconditions": "APK pulled with adb.",
+      "steps": "1. Decompile with jadx and review package, class and method names in the app's own packages.\n2. Check whether security classes (pinning, root detection, crypto) have meaningful names.\n3. Check for string encryption and native protection of sensitive logic.",
+      "pass_criteria": "App code is obfuscated with meaningless identifiers and protected strings.",
+      "fail_criteria": "Class and method names are readable and security logic is easy to locate.",
+      "evidence": "jadx screenshot of the package tree and a readable security class.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "jadx",
+        "MobSF"
+      ],
+      "commands": [
+        "jadx-gui app.apk"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-3 - https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "OWASP MASTG-TEST-0051 - https://mas.owasp.org/MASTG/tests/android/MASVS-RESILIENCE/MASTG-TEST-0051/"
+      ],
+      "templates": [
+        "Insufficient Code Obfuscation"
+      ]
+    },
+    {
+      "id": "AND-RESL-05",
+      "section": "Resilience",
+      "title": "Tamper and Repackaging Detection",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that the app detects modification and re-signing of the APK.",
+      "applies_when": "",
+      "preconditions": "APK pulled with adb; test keystore for re-signing.",
+      "steps": "1. Decode with apktool, make a harmless change (e.g. a string in res/values/strings.xml) and rebuild: apktool b app_src -o mod.apk.\n2. Align and sign with a test key: zipalign -p 4 mod.apk mod-aligned.apk; apksigner sign --ks test.jks mod-aligned.apk.\n3. Uninstall the original, install the modified APK and use the app.\n4. Check whether the app or backend detects the changed signature (blocks login, integrity failure).",
+      "pass_criteria": "The modified APK is detected and refuses to run or the backend rejects it.",
+      "fail_criteria": "The repackaged APK runs normally and can access backend services.",
+      "evidence": "Rebuild/sign commands and screenshots of the modified app working.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "apktool",
+        "apksigner",
+        "zipalign",
+        "adb"
+      ],
+      "commands": [
+        "apktool b app_src -o mod.apk",
+        "apksigner sign --ks test.jks mod-aligned.apk",
+        "adb install mod-aligned.apk"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-2 - https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "CWE-354 - https://cwe.mitre.org/data/definitions/354.html"
+      ],
+      "templates": [
+        "Missing Anti-Tampering and Anti-Hooking Controls"
+      ]
+    },
+    {
+      "id": "AND-RESL-06",
+      "section": "Resilience",
+      "title": "Debugger Detection",
+      "category": "M7:2024 – Insufficient Binary Protections",
+      "objective": "Verifies that the app detects debugger attachment (JDWP and native ptrace).",
+      "applies_when": "",
+      "preconditions": "Rooted device or debuggable build.",
+      "steps": "1. Make the app debuggable (repackage with android:debuggable=\"true\" or use a debuggable ROM / Magisk resetprop ro.debuggable 1).\n2. Attach a Java debugger: adb forward tcp:8700 jdwp:<pid>; jdb -attach localhost:8700.\n3. Attach a native debugger (gdbserver/lldb-server) and observe whether the app terminates or restricts functionality.\n4. Review code for Debug.isDebuggerConnected and TracerPid checks.",
+      "pass_criteria": "Debugger attachment is detected and handled.",
+      "fail_criteria": "Debuggers can attach without any reaction from the app.",
+      "evidence": "Debugger session output and app behaviour.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "adb",
+        "jdb",
+        "lldb",
+        "Magisk"
+      ],
+      "commands": [
+        "adb shell pidof <pkg>",
+        "adb forward tcp:8700 jdwp:<pid>",
+        "jdb -attach localhost:8700"
+      ],
+      "references": [
+        "OWASP MASVS-RESILIENCE-4 - https://mas.owasp.org/MASVS/11-MASVS-RESILIENCE/",
+        "CWE-693 - https://cwe.mitre.org/data/definitions/693.html"
+      ],
+      "templates": [
+        "Missing Anti-Tampering and Anti-Hooking Controls"
+      ]
+    },
+    {
+      "id": "AND-PRIV-01",
+      "section": "Privacy",
+      "title": "Excessive Permissions",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "objective": "Verifies that the app requests only permissions required for its functionality.",
+      "applies_when": "",
+      "preconditions": "APK pulled with adb.",
+      "steps": "1. List permissions: aapt dump permissions app.apk and adb shell dumpsys package <pkg> | grep permission.\n2. Map each dangerous permission (location, contacts, SMS, camera, storage, phone) to a documented feature.\n3. Identify permissions added by third-party SDKs via merged manifest analysis.",
+      "pass_criteria": "Every requested permission is justified by a feature and requested at runtime in context.",
+      "fail_criteria": "The app requests permissions without a clear functional need.",
+      "evidence": "Permission list with justification gaps highlighted.",
+      "safety": "active",
+      "ai": {
+        "mode": "manual",
+        "how": "Device-side check that cannot be verified from Burp history; record the tester's result only."
+      },
+      "tools": [
+        "aapt",
+        "adb",
+        "MobSF"
+      ],
+      "commands": [
+        "aapt dump permissions app.apk",
+        "adb shell dumpsys package <pkg> | grep -i permission"
+      ],
+      "references": [
+        "OWASP MASVS-PRIVACY-1 - https://mas.owasp.org/MASVS/12-MASVS-PRIVACY/",
+        "CWE-250 - https://cwe.mitre.org/data/definitions/250.html"
+      ],
+      "templates": [
+        "Excessive Application Permissions"
+      ]
+    },
+    {
+      "id": "AND-PRIV-02",
+      "section": "Privacy",
+      "title": "PII Sent to Analytics and Third-Party SDKs",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "objective": "Verifies that personal and financial data is not sent to analytics, crash reporting or advertising services.",
+      "applies_when": "",
+      "preconditions": "Burp proxy with the app's traffic intercepted (pinning bypassed if needed).",
+      "steps": "1. Proxy all traffic through Burp and use key flows (login, transfers, profile).\n2. Filter history for third-party hosts (firebase, crashlytics, appsflyer, adjust, google-analytics, sentry, etc.).\n3. Inspect event payloads for names, phone numbers, emails, account/card numbers, civil IDs and tokens.",
+      "pass_criteria": "Third-party requests contain no PII or financial data beyond pseudonymous identifiers.",
+      "fail_criteria": "PII, account data or tokens are sent to third-party services.",
+      "evidence": "Burp requests to third-party hosts with the PII fields highlighted (redacted).",
+      "safety": "passive",
+      "ai": {
+        "mode": "passive",
+        "how": "Search Burp proxy history for requests to analytics/crash/ads hosts (firebase, crashlytics, app-measurement, appsflyer, adjust, sentry, segment, mixpanel) and report any payload containing names, emails, phone numbers, account/card/civil ID numbers or tokens."
+      },
+      "tools": [
+        "Burp Suite"
+      ],
+      "commands": [],
+      "references": [
+        "OWASP MASVS-PRIVACY-1 - https://mas.owasp.org/MASVS/12-MASVS-PRIVACY/",
+        "CWE-359 - https://cwe.mitre.org/data/definitions/359.html"
+      ],
+      "templates": [
+        "Sensitive Data Shared with Third-Party SDKs"
+      ]
+    },
+    {
+      "id": "AND-PRIV-03",
+      "section": "Privacy",
+      "title": "Excessive Personal Data in API Responses",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "objective": "Verifies that backend APIs return only the data the app needs, rather than full records filtered on the client.",
+      "applies_when": "",
+      "preconditions": "Burp proxy with the app's traffic intercepted (pinning bypassed if needed).",
+      "steps": "1. Use profile, account and beneficiary screens while capturing traffic in Burp.\n2. Compare each JSON response with what is displayed on screen.\n3. Flag unmasked card/account numbers, civil IDs, internal identifiers and other customers' data.",
+      "pass_criteria": "Responses contain only displayed or required fields with sensitive values masked.",
+      "fail_criteria": "Responses contain unneeded PII or unmasked sensitive values.",
+      "evidence": "Burp response with excess fields highlighted next to the app screen.",
+      "safety": "passive",
+      "ai": {
+        "mode": "passive",
+        "how": "Review JSON responses in Burp history for the app's API hosts and report fields with full card/account numbers, civil IDs, dates of birth, addresses or data belonging to other users that look unnecessary for the screen."
+      },
+      "tools": [
+        "Burp Suite"
+      ],
+      "commands": [],
+      "references": [
+        "OWASP MASVS-PRIVACY-1 - https://mas.owasp.org/MASVS/12-MASVS-PRIVACY/",
+        "CWE-213 - https://cwe.mitre.org/data/definitions/213.html"
+      ],
+      "templates": [
+        "Excessive Data Exposure in API Responses"
+      ]
+    },
+    {
+      "id": "AND-PRIV-04",
+      "section": "Privacy",
+      "title": "Sensitive Data in URLs",
+      "category": "M6:2024 – Inadequate Privacy Controls",
+      "objective": "Verifies that tokens, credentials and PII are not placed in URL query strings, where they leak into logs and proxies.",
+      "applies_when": "",
+      "preconditions": "Burp proxy with the app's traffic intercepted (pinning bypassed if needed).",
+      "steps": "1. Review Burp history for the app's hosts and inspect query strings.\n2. Flag access tokens, session IDs, OTPs, passwords, account numbers or civil IDs in URLs.\n3. Check WebView and deep link URLs for the same.",
+      "pass_criteria": "No sensitive data appears in URLs.",
+      "fail_criteria": "Tokens, credentials or PII are transmitted in URL query strings.",
+      "evidence": "Burp request line showing the sensitive parameter (redacted).",
+      "safety": "passive",
+      "ai": {
+        "mode": "passive",
+        "how": "Search Burp proxy history URLs for parameters such as token, access_token, session, sid, otp, password, pin, account, iban, civilid or email and report each occurrence."
+      },
+      "tools": [
+        "Burp Suite"
+      ],
+      "commands": [],
+      "references": [
+        "OWASP MASVS-PRIVACY-1 - https://mas.owasp.org/MASVS/12-MASVS-PRIVACY/",
+        "CWE-598 - https://cwe.mitre.org/data/definitions/598.html"
+      ],
+      "templates": [
+        "Sensitive Data Shared with Third-Party SDKs",
+        "Sensitive Data Exposed in Application Logs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+.venv
+.env
+.copilot-runtime
+.pytest_cache
+**/__pycache__
+**/*.pyc
+tests
+tools
+seed_demo.py
+Dockerfile

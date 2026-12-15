@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      JWT_SECRET: ci-only-not-a-real-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest tests/test_units.py -q
+      - name: Validate checklists
+        run: python -m app.checklist_seed --check
+      - name: MCP server loads
+        run: python -c "import asyncio, app.mcp_server as m; print(len(asyncio.run(m.mcp.list_tools())), 'MCP tools')"
+
+  frontend:
+    name: Frontend lint and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run build
+
+  burp:
+    name: Burp extension
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Download Montoya API
+        working-directory: burp-extension
+        run: curl -sfL --create-dirs -o lib/montoya-api.jar https://repo1.maven.org/maven2/net/portswigger/burp/extensions/montoya-api/2026.7/montoya-api-2026.7.jar
+      - name: Build jar
+        working-directory: burp-extension
+        run: |
+          mkdir -p build/classes dist
+          javac --release 17 -encoding UTF-8 -Xlint:all -cp lib/montoya-api.jar -d build/classes $(find src/main/java -name '*.java')
+          jar --create --file dist/penrep-burp.jar -C build/classes .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: penrep-burp
+          path: burp-extension/dist/penrep-burp.jar
+
+  consistency:
+    name: Shipped copies in sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Agent skill download matches skills/penrep/SKILL.md
+        run: cmp skills/penrep/SKILL.md frontend/public/downloads/penrep-SKILL.md
+      - name: Downloadable Burp jar matches dist
+        run: cmp burp-extension/dist/penrep-burp.jar frontend/public/downloads/penrep-burp.jar

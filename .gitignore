@@ -1,0 +1,33 @@
+# Docker compose secrets
+.env
+
+# Backend
+backend/.venv/
+backend/.env
+**/__pycache__/
+.pytest_cache/
+backend/tests/out_*
+
+# Frontend (see also frontend/.gitignore)
+frontend/node_modules/
+frontend/.next/
+frontend/.env*.local
+backend/.copilot-runtime/
+
+# Burp extension build output (dist/penrep-burp.jar is shipped)
+burp-extension/build/
+
+# Burp project files (engagement data, never commit)
+*.burp
+*.burp.backup
+*.burp.*
+
+# Office lock files, editors, OS
+~$*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+# Burp Montoya API (downloaded at build time, see README)
+burp-extension/lib/*.jar
