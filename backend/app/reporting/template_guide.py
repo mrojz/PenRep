@@ -41,10 +41,9 @@ SYNTAX = [
 ]
 
 AUTOMATIC = [
-    "Cells holding a severity ({{f.severity}}) are filled Critical C00000, High FF0000, Medium FFC000, "
-    "Low FFFF00, Informational BDD6EE.",
+    "Cells holding a severity ({{f.severity}}) keep the background and text colour set in the template.",
     "Cells holding {{f.fix_status}} are filled Fixed 00B050, Risk Accepted FFC000, Not Fixed C00000.",
-    "Cells holding {{owasp.A01}} ... {{owasp.A10}} are filled Compliant 00B050, Not Compliant C00000.",
+    "Cells holding {{owasp.A01}} ... {{owasp.A10}} keep the background and text colour set in the template.",
     "In those filled cells the text colour is set to white or near-black, whichever is readable.",
     "Existing Word charts (bar/column/pie in the template) get the severity counts as their data.",
     "Fields (TOC, PAGE, NUMPAGES) are kept; add <w:updateFields> or ask readers to press F9 to refresh the TOC.",

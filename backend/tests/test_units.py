@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import io
 import re
 import zipfile
@@ -8,7 +8,7 @@ from lxml import etree
 
 from app.cvss import CVSSError, base_score, severity_for_score
 from app.reporting.data import poc_sections
-from app.reporting.docx_template import _assets, exploitability_from_cvss, owasp_id, render_template_docx
+from app.reporting.docx_template import _assets, _fill_for, exploitability_from_cvss, owasp_id, render_template_docx
 from app.reporting.text import parse_blocks
 from app.routers.burp import _RETEST_RE, _combine_assets, _retest_result
 from app.routers.clients import client_status, normalize_category, remediation_stats, risk_level
@@ -101,15 +101,7 @@ def test_standard_template_renders_findings_and_rows():
     assert "T-001 – SQL Injection" in text and "T-002 – Missing header" in text
     assert "Core API" in text and "https://b" in text
     assert text.count("Sara") >= 1 and "Ali" in text
-    # severity cells get a fill and a readable text colour: white on Critical red, dark on Low yellow
-    fills = {}
-    for tc in root.iter(W + "tc"):
-        shd = tc.find(f"{W}tcPr/{W}shd")
-        label = _text(tc)
-        if shd is not None and label in ("Critical", "Low"):
-            fills[label] = (shd.get(W + "fill"), {c.get(W + "val") for c in tc.iter(W + "color")})
-    assert fills["Critical"] == ("C00000", {"FFFFFF"})
-    assert fills["Low"] == ("FFFF00", {"1A1A1A"})
+    assert _fill_for("f.severity", "Critical") is None
 
 
 def _checkbox_template() -> bytes:

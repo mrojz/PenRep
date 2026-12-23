@@ -73,7 +73,6 @@ SEVERITY_LABEL = {"critical": "Critical", "high": "High", "medium": "Medium", "l
 SEVERITY_FILL = {"critical": "C00000", "high": "FF0000", "medium": "FFC000", "low": "FFFF00", "info": "BDD6EE"}
 LABEL_FILL = {SEVERITY_LABEL[k].lower(): v for k, v in SEVERITY_FILL.items()}
 STATUS_FILL = {"fixed": "00B050", "risk accepted": "FFC000", "not fixed": "C00000"}
-OWASP_FILL = {"not compliant": "C00000", "compliant": "00B050"}
 TYPE_SHORT = {
     "web": "Web App",
     "api": "API",
@@ -440,12 +439,8 @@ def _contrast(fill: str) -> str:
 
 def _fill_for(key: str, value: str) -> str | None:
     v = value.strip().lower()
-    if key.endswith(".severity"):
-        return LABEL_FILL.get(v)
     if key.endswith("fix_status"):
         return STATUS_FILL.get(v)
-    if key.startswith("owasp."):
-        return OWASP_FILL.get(v)
     return None
 
 
