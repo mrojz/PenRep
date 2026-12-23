@@ -10,7 +10,7 @@ import { CompanyModal } from "@/components/CompanyModal";
 import { useToast } from "@/components/feedback";
 import { DeleteButton, EmptyState, ErrorBox, PageHeader, ProjectStatusBadge, SortTh, Spinner, rowClick, useSort } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
-import { SEVERITIES, SEVERITY_COLOR, SEVERITY_LABEL } from "@/lib/constants";
+import { SEVERITIES, SEVERITY_COLOR, SEVERITY_LABEL, canViewClients } from "@/lib/constants";
 import type { ClientOverview, ClientStats, Company } from "@/lib/types";
 
 type View = "cards" | "table";
@@ -331,11 +331,11 @@ export default function ClientsPage() {
   const [attentionOnly, setAttentionOnly] = useState(false);
   const toast = useToast();
   const [editing, setEditing] = useState<Company | "new" | null>(null);
-  const [view, setView] = useState<View>("cards");
+  const [view, setView] = useState<View>("table");
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read persisted preference after hydration
-    if (localStorage.getItem(VIEW_KEY) === "table") setView("table");
+    if (localStorage.getItem(VIEW_KEY) === "cards") setView("cards");
   }, []);
   const changeView = (v: View) => {
     setView(v);
@@ -355,8 +355,8 @@ export default function ClientsPage() {
     );
   }, [data, q, attentionOnly]);
 
-  if (user && user.role !== "admin" && user.role !== "manager") {
-    return <ErrorBox message="Management access required." />;
+  if (user && !canViewClients(user.role)) {
+    return <ErrorBox message="Client access required." />;
   }
 
   const isAdmin = user?.role === "admin";

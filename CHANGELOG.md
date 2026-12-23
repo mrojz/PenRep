@@ -4,6 +4,13 @@ All notable changes to PenRep are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Pentesters can now see clients: the Clients page, client pages, asset inventories (read-only) and the `client_overview` / `list_client_assets` MCP tools. Adding, editing and removing assets stays with Admins and Managers.
+- The dashboard's client summary is shown to Managers and Pentesters too, and each client now links to its client page with its project count, open issues by severity, late fixes, findings awaiting retest and fixed-on-time rate; the numbers open the matching findings.
+- The Clients page opens in the table layout by default; the cards layout is still one click away and the choice is remembered.
+
 ## [1.0.0] - 2026-12-15
 
 First public release.

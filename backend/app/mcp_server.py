@@ -279,7 +279,7 @@ async def list_companies(ctx: Context) -> list:
 
 @_tool(title="Client overview")
 async def client_overview(ctx: Context, company_id: str | None = None) -> dict:
-    """Management view per client company (admins and managers only), worst first: traffic-light status
+    """Management view per client company (admins, managers and pentesters), worst first: traffic-light status
     (action / watch / ok), risk (highest open severity), open and overdue findings by severity, findings awaiting
     retest, fixed-on-time rate, average days to fix, findings found/fixed in the last trend_days days, recurring
     weaknesses (OWASP category without the 'A01:2025 -' prefix, found at least twice) and the projects.
@@ -294,7 +294,7 @@ async def client_overview(ctx: Context, company_id: str | None = None) -> dict:
 
 @_tool(title="List client assets")
 async def list_client_assets(ctx: Context, company_id: str) -> dict:
-    """A client's asset inventory (admins and managers only). Each asset (URL, host, IP or app ID) has its type,
+    """A client's asset inventory (admins, managers and pentesters). Each asset (URL, host, IP or app ID) has its type,
     environment, notes, open findings by severity, total findings, last tested date and projects. Findings link to
     assets automatically: a finding belongs to an asset when one of its affected assets falls under it (a host covers
     all its paths and ports, '*.example.com' covers subdomains). 'suggestions' lists hosts seen in the client's findings

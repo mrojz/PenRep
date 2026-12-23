@@ -1,6 +1,6 @@
 "use client";
 
-import { AlarmClock, CalendarClock, FolderKanban, ListTodo, ShieldCheck, type LucideIcon } from "lucide-react";
+import { AlarmClock, ArrowRight, Building2, CalendarClock, FolderKanban, ListTodo, ShieldCheck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,7 +9,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { ErrorBox, PageHeader, ProjectStatusBadge, Spinner, formatDate, rowClick } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { PROJECT_STATUS_LABEL, SEVERITIES, SEVERITY_COLOR, SEVERITY_LABEL } from "@/lib/constants";
-import type { ClientStatus, Dashboard, ProjectStatus } from "@/lib/types";
+import type { ClientStatus, Dashboard, ProjectStatus, Severity } from "@/lib/types";
 
 function StatCard({
   label,
@@ -48,8 +48,34 @@ function StatCard({
 
 const SCOREBOARD_ROWS = 10;
 
-function Count({ value, tone }: { value: number; tone?: string }) {
-  return <span className={value ? `font-semibold ${tone ?? "text-slate-900"}` : "text-slate-300"}>{value}</span>;
+/** A count that drills into the client's findings; zero stays a quiet, unlinked dash-like number. */
+function CountLink({ value, href, tone, label }: { value: number; href: string; tone?: string; label: string }) {
+  if (!value) return <span className="text-slate-300">0</span>;
+  return (
+    <Link href={href} className={`font-semibold hover:underline ${tone ?? "text-slate-900"}`} title={label}>
+      {value}
+    </Link>
+  );
+}
+
+function OpenMix({ counts, total }: { counts: Record<Severity, number>; total: number }) {
+  if (total === 0) return <span className="text-sm text-emerald-700">None open</span>;
+  const present = SEVERITIES.filter((s) => counts[s] > 0);
+  return (
+    <div className="flex items-center gap-2">
+      <span className="w-7 text-right font-semibold text-slate-900">{total}</span>
+      <span
+        className="flex h-2 w-28 overflow-hidden rounded-full bg-slate-100"
+        role="img"
+        aria-label={present.map((s) => `${counts[s]} ${SEVERITY_LABEL[s]}`).join(", ")}
+        title={present.map((s) => `${counts[s]} ${SEVERITY_LABEL[s].toLowerCase()}`).join(" · ")}
+      >
+        {present.map((s) => (
+          <span key={s} style={{ width: `${(counts[s] / total) * 100}%`, backgroundColor: SEVERITY_COLOR[s] }} />
+        ))}
+      </span>
+    </div>
+  );
 }
 
 function ClientScoreboard({ summary }: { summary: NonNullable<Dashboard["client_summary"]> }) {
@@ -65,11 +91,13 @@ function ClientScoreboard({ summary }: { summary: NonNullable<Dashboard["client_
     <section className="card mt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 px-5 py-3">
         <div>
-          <h2 className="font-semibold">Clients</h2>
-          <p className="text-sm text-slate-500">Worst first. Click a client to see its open issues.</p>
+          <h2 className="flex items-center gap-2 font-semibold">
+            <Building2 className="h-4 w-4 text-slate-500" aria-hidden /> Clients
+          </h2>
+          <p className="text-sm text-slate-500">Worst first. Open a client for its projects, findings and assets, or click a number to jump to those findings.</p>
         </div>
-        <Link href="/clients" className="text-sm text-brand-700 hover:underline">
-          Full client view
+        <Link href="/clients" className="inline-flex items-center gap-1 text-sm text-brand-700 hover:underline">
+          All clients <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </div>
 
@@ -105,40 +133,62 @@ function ClientScoreboard({ summary }: { summary: NonNullable<Dashboard["client_
               <tr>
                 <th>Client</th>
                 <th>Status</th>
-                <th className="text-center">Open issues</th>
+                <th>Open issues</th>
                 <th className="text-center">Critical</th>
                 <th className="text-center">High</th>
                 <th className="text-center">Late fixes</th>
+                <th className="text-center">Awaiting retest</th>
                 <th className="text-center">Fixed on time</th>
+                <th>
+                  <span className="sr-only">Links</span>
+                </th>
               </tr>
             </thead>
             <tbody className="text-[15px]">
               {shown.map((c) => {
                 const r = onTimeRate(c.fixed_on_time, c.fixed_with_due);
-                const href = `/findings?company=${c.id}`;
+                const page = `/clients/${c.id}`;
+                const findings = `${page}?tab=findings`;
                 return (
-                  <tr key={c.id} className="row-link" onClick={rowClick(href, (h) => router.push(h))}>
-                    <td>
-                      <Link href={href} className="font-medium hover:underline">
+                  <tr key={c.id} className="row-link" onClick={rowClick(page, (h) => router.push(h))}>
+                    <td className="max-w-xs">
+                      <Link href={page} className="block truncate font-medium hover:underline" title={`Open ${c.name}`}>
                         {c.name}
                       </Link>
+                      <span className="block truncate text-xs text-slate-500">
+                        {c.code && <span className="font-mono">{c.code} · </span>}
+                        {c.active_project_count} active of {c.project_count} project{c.project_count === 1 ? "" : "s"}
+                      </span>
                     </td>
                     <td>
                       <StatusPill status={c.status} />
                     </td>
-                    <td className="text-center">
-                      <Count value={c.open_total} />
+                    <td>
+                      <OpenMix counts={c.open_by_severity} total={c.open_total} />
                     </td>
                     <td className="text-center">
-                      <Count value={c.open_by_severity.critical} tone="text-red-800" />
+                      <CountLink value={c.open_by_severity.critical} href={`${findings}&severity=critical`} tone="text-red-800" label="Open critical findings" />
                     </td>
                     <td className="text-center">
-                      <Count value={c.open_by_severity.high} tone="text-red-600" />
+                      <CountLink value={c.open_by_severity.high} href={`${findings}&severity=high`} tone="text-red-600" label="Open high findings" />
                     </td>
                     <td className="text-center">
-                      <Count value={c.overdue} tone="text-red-600" />
+                      <CountLink value={c.overdue} href={`${findings}&overdue=1`} tone="text-red-600" label="Findings past their due date" />
+                    </td>
+                    <td className="text-center">
+                      <CountLink
+                        value={c.pending_verification}
+                        href={`${findings}&status=ready_for_retest`}
+                        tone="text-amber-700"
+                        label="Developers marked these as fixed"
+                      />
                     </td>
                     <td className={`text-center font-semibold ${rateTone(r)}`}>{r === null ? "\u2014" : `${r}%`}</td>
+                    <td className="whitespace-nowrap text-right text-sm">
+                      <Link href={`/findings?company=${c.id}`} className="text-brand-700 hover:underline" title="Open this client in the remediation tracker">
+                        Tracker
+                      </Link>
+                    </td>
                   </tr>
                 );
               })}

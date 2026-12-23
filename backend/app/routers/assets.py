@@ -11,7 +11,7 @@ from ..asset_match import asset_key, covers, suggestion_name
 from ..common import dump, now
 from ..models import OPEN_STATUSES, SEVERITIES, AssetCreate, AssetUpdate
 from ..security import current_user, visible_projects_filter
-from .clients import require_management
+from .clients import require_client_access, require_management
 
 router = APIRouter(prefix="/api", tags=["assets"])
 
@@ -156,7 +156,7 @@ async def _unique_key(client_id, name: str, exclude=None) -> str:
 
 @router.get("/clients/{company_id}/assets")
 async def list_assets(company_id: str, user: dict = Depends(current_user)):
-    require_management(user)
+    require_client_access(user)
     company = await _client(company_id)
     projects = {
         p["_id"]: p

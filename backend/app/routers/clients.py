@@ -7,7 +7,7 @@ from pymongo.errors import DuplicateKeyError
 from .. import db
 from ..common import dump, now
 from ..models import OPEN_STATUSES, SEVERITIES, CompanyCreate, CompanyUpdate
-from ..security import admin_user, current_user, visible_projects_filter
+from ..security import GLOBAL_TESTERS, admin_user, current_user, visible_projects_filter
 
 router = APIRouter(prefix="/api", tags=["clients"])
 
@@ -328,21 +328,32 @@ async def build_overview(user: dict, company_id=None) -> dict:
 
 
 def require_management(user: dict) -> None:
+    """Changing client data (assets): admins and managers."""
     if user.get("role") not in ("admin", "manager"):
         raise HTTPException(403, "Management access required")
 
 
+def can_view_clients(user: dict) -> bool:
+    """Client pages, posture numbers and asset inventories: admins, managers and pentesters."""
+    return user.get("role") in GLOBAL_TESTERS
+
+
+def require_client_access(user: dict) -> None:
+    if not can_view_clients(user):
+        raise HTTPException(403, "Client access required")
+
+
 @router.get("/clients/overview")
 async def clients_overview(user: dict = Depends(current_user)):
-    """Per-client management dashboard. Admin and managers only."""
-    require_management(user)
+    """Per-client dashboard. Admins, managers and pentesters."""
+    require_client_access(user)
     return await build_overview(user)
 
 
 @router.get("/clients/{company_id}")
 async def client_detail(company_id: str, user: dict = Depends(current_user)):
-    """One client's details, posture numbers and projects. Admin and managers only."""
-    require_management(user)
+    """One client's details, posture numbers and projects. Admins, managers and pentesters."""
+    require_client_access(user)
     company = await db.companies.find_one({"_id": db.oid(company_id)})
     if not company:
         raise HTTPException(404, "Client not found")

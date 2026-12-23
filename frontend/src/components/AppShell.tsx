@@ -23,7 +23,7 @@ import { useAuth } from "./AuthProvider";
 import { Logo } from "./Logo";
 import { FeedbackProvider, useNavigationGuard } from "./feedback";
 import { Spinner } from "./ui";
-import { GLOBAL_ROLE_LABEL } from "@/lib/constants";
+import { GLOBAL_ROLE_LABEL, canViewClients } from "@/lib/constants";
 
 interface NavItem {
   href: string;
@@ -74,7 +74,7 @@ function Sidebar({ collapsed, onToggle, onNavigate }: { collapsed: boolean; onTo
   const guard = useNavigationGuard();
   if (!user) return null;
   const items = NAV.filter((n) => user.role !== "developer" || !["/library", "/checklists"].includes(n.href));
-  if (user.role === "admin" || user.role === "manager") items.push(CLIENTS_NAV);
+  if (canViewClients(user.role)) items.push(CLIENTS_NAV);
   const initials = user.full_name
     .split(/\s+/)
     .filter(Boolean)

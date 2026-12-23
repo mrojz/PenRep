@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends
 from .. import db
 from ..models import OPEN_STATUSES, SEVERITIES
 from ..security import current_user, visible_findings_filter, visible_projects_filter
-from .clients import build_overview
+from .clients import build_overview, can_view_clients
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 
@@ -59,7 +59,7 @@ async def dashboard(user: dict = Depends(current_user)):
             {**db.ser({k: v for k, v in p.items() if k not in ("members", "project_manager_id")}), "late": bool(p.get("end_date") and p["end_date"] < today)} for p in active
         ],
     }
-    if user.get("role") in ("admin", "manager"):
+    if can_view_clients(user):
         overview = await build_overview(user)
         data["client_summary"] = {
             "totals": overview["totals"],

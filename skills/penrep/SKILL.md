@@ -102,12 +102,12 @@ Text fields support light markup: `**bold**`, `` `code` ``, fenced ``` code bloc
 - Use `get_project` for scope, team and report texts.
 - Present results as a short table: ref, title, severity, status, due date.
 
-### Client / management overview (admins and managers)
+### Client / management overview (admins, managers and pentesters)
 - Call `client_overview` (optionally with `company_id`). Each client has a traffic-light `status` (`action`, `watch`, `ok`), a `risk` (highest open severity), open and overdue counts by severity, findings awaiting retest (`pending_verification`), the fixed-on-time rate (`fixed_on_time` / `fixed_with_due`), `avg_days_to_fix`, findings found and fixed in the last `trend_days` days, `recurring` weaknesses and the projects.
 - Managers want stats, not detail. Lead with the clients that need action, then one short table: client, status, risk, open, overdue, fixed on time (%). Name recurring weaknesses by their plain category (e.g. "Broken Access Control", never "A01:2025 – Broken Access Control").
 - Drill down with `list_findings(company_id=…, status="open")` only if asked.
 
-### Client assets (admins and managers)
+### Client assets (admins, managers and pentesters; only admins and managers add or update assets)
 - `list_client_assets(company_id)` returns the client's inventory: each asset (URL, host, `*.domain`, IP or app ID) with type, environment, open findings by severity, `findings_total`, `last_tested` and projects, plus `suggestions` (hosts seen in the client's findings that no asset covers).
 - Findings link to assets automatically: a finding belongs to an asset when one of its affected assets falls under it (a host covers all its paths and ports; `*.example.com` covers subdomains). Never edit findings to "attach" them to an asset.
 - For "which findings are on X?" use `list_findings(asset_id=…, status="open")`. For "what hasn't been tested lately?" sort by `last_tested` (null = never tested).

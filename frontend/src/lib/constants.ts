@@ -90,10 +90,15 @@ export const GLOBAL_ROLE_LABEL: Record<GlobalRole, string> = {
 
 export const GLOBAL_ROLE_HELP: Record<GlobalRole, string> = {
   admin: "Full access: users, companies, settings, all projects",
-  manager: "All projects and the management dashboard",
-  pentester: "All projects; creates and edits findings, evidence and retests",
+  manager: "All projects and clients, including client asset inventories",
+  pentester: "All projects; creates and edits findings, evidence and retests; views clients",
   developer: "Only assigned projects: reads all findings and marks fixes as ready for verification",
 };
+
+/** Client pages and the dashboard's client summary. The backend enforces the same rule. */
+export const canViewClients = (role?: GlobalRole) => role === "admin" || role === "manager" || role === "pentester";
+/** Add, edit and remove client assets. */
+export const canEditClientAssets = (role?: GlobalRole) => role === "admin" || role === "manager";
 
 export const MARKUP_HINT = "Supports **bold**, `code`, - bullets, 1. numbered lists and ``` code blocks";
 

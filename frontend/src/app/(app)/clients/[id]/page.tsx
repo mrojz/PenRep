@@ -24,7 +24,17 @@ import {
   rowClick,
 } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
-import { ASSET_ENVIRONMENT_LABEL, ASSET_TYPES, ASSET_TYPE_LABEL, FINDING_STATUS_LABEL, SEVERITIES, SEVERITY_COLOR, SEVERITY_LABEL } from "@/lib/constants";
+import {
+  ASSET_ENVIRONMENT_LABEL,
+  ASSET_TYPES,
+  ASSET_TYPE_LABEL,
+  FINDING_STATUS_LABEL,
+  SEVERITIES,
+  SEVERITY_COLOR,
+  SEVERITY_LABEL,
+  canEditClientAssets,
+  canViewClients,
+} from "@/lib/constants";
 import type { Asset, AssetEnvironment, AssetSuggestion, AssetType, ClientAssets, ClientDetail, Company, Finding, Severity } from "@/lib/types";
 
 type Tab = "overview" | "findings" | "assets";
@@ -405,11 +415,13 @@ function AssetsTab({
   data,
   reload,
   showFindings,
+  canEdit,
 }: {
   clientId: string;
   data: ClientAssets;
   reload: () => void;
   showFindings: (assetId: string) => void;
+  canEdit: boolean;
 }) {
   const toast = useToast();
   const [editing, setEditing] = useState<Asset | "new" | null>(null);
@@ -429,15 +441,23 @@ function AssetsTab({
           </div>
         )}
         <p className="text-sm text-slate-500">A finding belongs to an asset when one of its affected assets falls under it. Click an asset to see its findings.</p>
-        <button className="btn btn-primary ml-auto" onClick={() => setEditing("new")}>
-          <Plus className="h-4 w-4" aria-hidden /> Add asset
-        </button>
+        {canEdit && (
+          <button className="btn btn-primary ml-auto" onClick={() => setEditing("new")}>
+            <Plus className="h-4 w-4" aria-hidden /> Add asset
+          </button>
+        )}
       </div>
 
       {data.assets.length === 0 ? (
         <EmptyState>
-          No assets yet. Add the client&apos;s web apps, APIs, hosts and mobile apps
-          {data.suggestions.length > 0 ? ", or pick them from the suggestions below." : "."}
+          {canEdit ? (
+            <>
+              No assets yet. Add the client&apos;s web apps, APIs, hosts and mobile apps
+              {data.suggestions.length > 0 ? ", or pick them from the suggestions below." : "."}
+            </>
+          ) : (
+            "No assets yet. A manager or admin can add the client's web apps, APIs, hosts and mobile apps."
+          )}
         </EmptyState>
       ) : shown.length === 0 ? (
         <EmptyState>No assets match.</EmptyState>
@@ -453,9 +473,11 @@ function AssetsTab({
                 <th className="text-right">Total</th>
                 <th>Last tested</th>
                 <th>Projects</th>
-                <th className="w-20">
-                  <span className="sr-only">Actions</span>
-                </th>
+                {canEdit && (
+                  <th className="w-20">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -501,27 +523,29 @@ function AssetsTab({
                       <span title={a.projects.map((p) => p.name).join("\n")}>{a.projects.length} projects</span>
                     )}
                   </td>
-                  <td data-actions>
-                    <span className="flex items-center justify-end">
-                      <button className="btn btn-ghost px-2" onClick={() => setEditing(a)} aria-label={`Edit ${a.name}`} title="Edit asset">
-                        <Pencil className="h-4 w-4" aria-hidden />
-                      </button>
-                      <DeleteButton
-                        title="Remove asset"
-                        message={
-                          <>
-                            Remove <b className="font-mono">{a.name}</b> from the inventory? Its findings are not changed.
-                          </>
-                        }
-                        confirmLabel="Remove"
-                        onConfirm={async () => {
-                          await api(`/assets/${a.id}`, { method: "DELETE" });
-                          toast.success(`${a.name} removed`);
-                          reload();
-                        }}
-                      />
-                    </span>
-                  </td>
+                  {canEdit && (
+                    <td data-actions>
+                      <span className="flex items-center justify-end">
+                        <button className="btn btn-ghost px-2" onClick={() => setEditing(a)} aria-label={`Edit ${a.name}`} title="Edit asset">
+                          <Pencil className="h-4 w-4" aria-hidden />
+                        </button>
+                        <DeleteButton
+                          title="Remove asset"
+                          message={
+                            <>
+                              Remove <b className="font-mono">{a.name}</b> from the inventory? Its findings are not changed.
+                            </>
+                          }
+                          confirmLabel="Remove"
+                          onConfirm={async () => {
+                            await api(`/assets/${a.id}`, { method: "DELETE" });
+                            toast.success(`${a.name} removed`);
+                            reload();
+                          }}
+                        />
+                      </span>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -529,7 +553,7 @@ function AssetsTab({
         </div>
       )}
 
-      {data.suggestions.length > 0 && <Suggestions clientId={clientId} items={data.suggestions} onAdded={reload} />}
+      {canEdit && data.suggestions.length > 0 && <Suggestions clientId={clientId} items={data.suggestions} onAdded={reload} />}
 
       {editing && (
         <AssetModal
@@ -588,8 +612,8 @@ function ClientPage() {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
-  if (user && user.role !== "admin" && user.role !== "manager") {
-    return <ErrorBox message="Management access required." />;
+  if (user && !canViewClients(user.role)) {
+    return <ErrorBox message="Client access required." />;
   }
   if (error && !client) return <ErrorBox message={error} />;
   if (!client) return <Spinner />;
@@ -649,7 +673,12 @@ function ClientPage() {
       )}
       {tab === "assets" &&
         (assets ? (
-          <AssetsTab clientId={client.id} data={assets} reload={loadAssets} showFindings={(assetId) => setParams({ tab: "findings", asset: assetId, status: "all" })} />
+          <AssetsTab
+            clientId={client.id}
+            data={assets}
+            reload={loadAssets}
+            canEdit={canEditClientAssets(user?.role)}
+            showFindings={(assetId) => setParams({ tab: "findings", asset: assetId, status: "all" })} />
         ) : (
           <Spinner />
         ))}

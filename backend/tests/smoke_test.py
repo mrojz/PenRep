@@ -292,11 +292,14 @@ assert texts[0].startswith("Test Bank – Mobile Banking API"), texts[0]
 assert texts[-1] == "End of report" and "{{content}}" not in texts
 open("tests/out_template_report.docx", "wb").write(check(a.get(f"/api/projects/{pid}/report")))
 
-# client page and assets (admins and managers)
+# client page and assets (admins, managers and pentesters read; admins and managers edit assets)
 acme = check(admin.post("/api/companies", json={"name": "Acme Bank"}), 201)
 check(admin.put(f"/api/projects/{pid}", json={"company_id": acme["id"]}))
-check(a.get(f"/api/clients/{acme['id']}"), 403)  # pentesters do not manage clients
-check(a.get(f"/api/clients/{acme['id']}/assets"), 403)
+assert check(a.get(f"/api/clients/{acme['id']}"))["name"] == "Acme Bank"  # pentesters see clients
+assert any(co["id"] == acme["id"] for co in check(a.get("/api/clients/overview"))["companies"])
+assert any(co["id"] == acme["id"] for co in check(a.get("/api/dashboard"))["client_summary"]["companies"])
+check(a.get(f"/api/clients/{acme['id']}/assets"))
+check(b.get(f"/api/clients/{acme['id']}"), 403)
 check(b.get(f"/api/clients/{acme['id']}/assets"), 403)
 assert check(c.get(f"/api/clients/{acme['id']}"))["asset_count"] == 0
 inv = check(c.get(f"/api/clients/{acme['id']}/assets"))
@@ -327,7 +330,9 @@ assert len(json.loads(tool(ctok, "list_client_assets", company_id=acme["id"])[1]
 assert len(json.loads(tool(ctok, "list_findings", asset_id=wid)[1])) == 2  # the wildcard covers api.example.local
 etok_a = check(login("alice", "AlicePass123!").post("/api/auth/tokens", json={"name": "a2", "scope": "read_write"}), 201)["token"]
 res, text = tool(etok_a, "list_client_assets", company_id=acme["id"])
-assert res["isError"]
+assert not res.get("isError") and len(json.loads(text)["assets"]) == 2, text  # pentesters read clients
+res, text = tool(etok_a, "add_client_asset", company_id=acme["id"], name="y.example.local")
+assert res["isError"]  # but only admins and managers edit assets
 check(c.delete(f"/api/assets/{wid}"))
 check(c.delete(f"/api/assets/{wid}"), 404)
 

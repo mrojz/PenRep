@@ -13,7 +13,7 @@ OPEN_STATUSES = ["open", "in_remediation", "ready_for_retest"]
 ProjectStatus = Literal["planned", "in_progress", "reporting", "completed", "on_hold", "cancelled"]
 ProjectType = Literal["web", "api", "mobile", "network_internal", "network_external", "cloud", "wireless", "red_team", "other"]
 ProjectRole = Literal["lead", "tester", "viewer", "developer"]
-# admin: everything; manager: all projects + management dashboard; pentester: all projects;
+# admin: everything; manager: all projects + clients (incl. editing assets); pentester: all projects + read-only clients;
 # developer: only the projects they are assigned to, read-only plus "mark as fixed".
 GlobalRole = Literal["admin", "manager", "pentester", "developer"]
 RetestResult = Literal["fixed", "not_fixed", "partially_fixed"]
