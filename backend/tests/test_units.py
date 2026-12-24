@@ -101,7 +101,9 @@ def test_standard_template_renders_findings_and_rows():
     assert "T-001 – SQL Injection" in text and "T-002 – Missing header" in text
     assert "Core API" in text and "https://b" in text
     assert text.count("Sara") >= 1 and "Ali" in text
-    assert _fill_for("f.severity", "Critical") is None
+    assert _fill_for("f.severity", "Critical") == "C00000"
+    assert _fill_for("f.severity", "Medium") == "FFC000"
+    assert _fill_for("f.risk_rating", "Informational") == "BDD6EE"
 
 
 def _checkbox_template() -> bytes:

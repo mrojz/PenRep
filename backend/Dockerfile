@@ -9,9 +9,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     XDG_CACHE_HOME=/opt/cache \
     AI_RUNTIME_DIR=/data/copilot-runtime
 
-# DejaVu fonts: PDF reports and Burp-style evidence screenshots
+# DejaVu fonts: PDF reports and Burp-style evidence screenshots. LibreOffice converts the (custom) Word template to PDF.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates fonts-dejavu-core libstdc++6 \
+    && apt-get install -y --no-install-recommends ca-certificates fonts-dejavu-core fonts-liberation libstdc++6 libreoffice-writer-nogui \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 --create-home --home-dir /home/penrep penrep
 

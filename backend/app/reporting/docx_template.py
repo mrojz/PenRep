@@ -439,8 +439,11 @@ def _contrast(fill: str) -> str:
 
 def _fill_for(key: str, value: str) -> str | None:
     v = value.strip().lower()
-    if key.endswith("fix_status"):
+    name = key.rsplit(".", 1)[-1]
+    if name.endswith("fix_status"):
         return STATUS_FILL.get(v)
+    if name in ("severity", "risk_rating", "severity_label"):
+        return LABEL_FILL.get(v) or SEVERITY_FILL.get(v)
     return None
 
 

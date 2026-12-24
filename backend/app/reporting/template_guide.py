@@ -41,7 +41,7 @@ SYNTAX = [
 ]
 
 AUTOMATIC = [
-    "Cells holding a severity ({{f.severity}}) keep the background and text colour set in the template.",
+    "Cells holding a severity ({{f.severity}}) or status are filled with the colour of that severity/status automatically.",
     "Cells holding {{f.fix_status}} are filled Fixed 00B050, Risk Accepted FFC000, Not Fixed C00000.",
     "Cells holding {{owasp.A01}} ... {{owasp.A10}} keep the background and text colour set in the template.",
     "In those filled cells the text colour is set to white or near-black, whichever is readable.",
